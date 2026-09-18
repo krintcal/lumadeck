@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-14T00:18:15.7920910+08:00",
+  "title": "Design System: LumaDeck",
+  "extensions": {
+    "colorMeta": {
+      "accent-system": {
+        "role": "primary",
+        "displayName": "System Focus Blue",
+        "canonical": "#0067C0",
+        "tonalRamp": ["#001426", "#002A4F", "#004278", "#005AA2", "#0067C0", "#3E8FD0", "#86B9E2", "#E6F3FB"]
+      },
+      "light-canvas": {
+        "role": "neutral",
+        "displayName": "Quiet Canvas",
+        "canonical": "#F3F3F3",
+        "tonalRamp": ["#242424", "#424242", "#626262", "#858585", "#AAAAAA", "#CCCCCC", "#E4E4E4", "#F3F3F3"]
+      },
+      "light-ink": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "#1A1A1A",
+        "tonalRamp": ["#1A1A1A", "#303030", "#505050", "#737373", "#999999", "#BDBDBD", "#DEDEDE", "#F5F5F5"]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Night Canvas",
+        "canonical": "#202020",
+        "tonalRamp": ["#181818", "#202020", "#353535", "#555555", "#777777", "#A0A0A0", "#CFCFCF", "#F2F2F2"]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Direct Error Red",
+        "canonical": "#C42B1C",
+        "tonalRamp": ["#320805", "#5C100A", "#86180F", "#A92316", "#C42B1C", "#DD6256", "#EEA098", "#FBE9E7"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Page Title", "purpose": "Full-panel title only." },
+      "headline": { "displayName": "Monitor Name", "purpose": "Display identity and major state titles." },
+      "title": { "displayName": "Section Title", "purpose": "Compact groups and flyout headings." },
+      "body": { "displayName": "Supporting Copy", "purpose": "Status, explanation, and device metadata." },
+      "label": { "displayName": "Control Label", "purpose": "Buttons, values, and field captions." }
+    },
+    "shadows": [
+      { "name": "desktop-flyout-light", "value": "0 4px 22px rgba(0,0,0,0.16)", "purpose": "Outer tray flyout on light desktop content only." },
+      { "name": "desktop-flyout-dark", "value": "0 4px 22px rgba(0,0,0,0.28)", "purpose": "Outer tray flyout on dark desktop content only." }
+    ],
+    "motion": [
+      { "name": "state-fast", "value": "130ms ease-out", "purpose": "Flyout appearance and direct control feedback." },
+      { "name": "state-standard", "value": "180ms ease-out", "purpose": "Hover, focus, and disclosure state changes." },
+      { "name": "reduced-motion", "value": "0ms", "purpose": "Instant state changes when Windows reduced animation is enabled." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Preview of the WPF primary action; source implementation remains native WPF.",
+      "html": "<button class=\"ds-btn-primary\">Save settings</button>",
+      "css": ".ds-btn-primary{height:34px;padding:0 16px;border:1px solid #0067C0;border-radius:8px;background:#0067C0;color:#fff;font:500 12px 'Segoe UI',sans-serif}.ds-btn-primary:hover{background:#005A9E}.ds-btn-primary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-primary:active{opacity:.78}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral command with a hairline boundary.",
+      "html": "<button class=\"ds-btn-secondary\">Refresh</button>",
+      "css": ".ds-btn-secondary{height:34px;padding:0 14px;border:1px solid #E5E5E5;border-radius:8px;background:#fff;color:#1A1A1A;font:500 12px 'Segoe UI',sans-serif}.ds-btn-secondary:hover{background:#F1F1F1}.ds-btn-secondary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-secondary:active{opacity:.78}"
+    },
+    {
+      "name": "Numeric Input",
+      "kind": "input",
+      "refersTo": "input-numeric",
+      "description": "Direct brightness value entry synchronized with the slider.",
+      "html": "<input class=\"ds-input-numeric\" value=\"72\" aria-label=\"Brightness percentage\">",
+      "css": ".ds-input-numeric{box-sizing:border-box;width:54px;height:28px;border:1px solid #E5E5E5;border-radius:8px;background:#fff;color:#1A1A1A;text-align:center;font:500 12px 'Segoe UI',sans-serif}.ds-input-numeric:hover{border-color:#B8B8B8}.ds-input-numeric:focus-visible{outline:2px solid #0067C0;outline-offset:1px}.ds-input-numeric:invalid{border-color:#C42B1C}"
+    },
+    {
+      "name": "Monitor Control Row",
+      "kind": "custom",
+      "refersTo": "monitor-row",
+      "description": "One stable brightness control surface per adjustable display.",
+      "html": "<section class=\"ds-monitor-row\"><div><strong>Generic PnP Monitor</strong><span>External display · DDC/CI</span></div><div class=\"ds-monitor-controls\"><button aria-label=\"Decrease brightness\">−</button><input type=\"range\" value=\"72\"><output>72%</output><button aria-label=\"Increase brightness\">+</button></div></section>",
+      "css": ".ds-monitor-row{width:340px;padding:12px;border:1px solid #E5E5E5;border-radius:8px;background:#fff;color:#1A1A1A;font:400 12px 'Segoe UI',sans-serif}.ds-monitor-row strong,.ds-monitor-row span{display:block}.ds-monitor-row strong{font-size:13px;font-weight:600}.ds-monitor-row span{margin-top:4px;color:#5C5C5C}.ds-monitor-controls{display:grid;grid-template-columns:30px 1fr 46px 30px;gap:8px;align-items:center;margin-top:12px}.ds-monitor-controls button{width:30px;height:30px;border:1px solid #E5E5E5;border-radius:8px;background:#FAFAFA}.ds-monitor-controls input{accent-color:#0067C0}.ds-monitor-controls output{text-align:center;font-weight:500}.ds-monitor-controls button:focus-visible,.ds-monitor-controls input:focus-visible{outline:2px solid #0067C0;outline-offset:2px}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "description": "Read-only capability status; never used as an action.",
+      "html": "<span class=\"ds-status-chip\">Controllable</span>",
+      "css": ".ds-status-chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border:1px solid #E5E5E5;border-radius:999px;background:#FAFAFA;color:#5C5C5C;font:500 11px 'Segoe UI',sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Instrument Panel",
+    "overview": "LumaDeck should feel like a small, dependable Windows instrument: present when needed, visually quiet at rest, and exact under the pointer or keyboard. Its hierarchy follows Windows 11 Quick Settings, while its monitor-first efficiency takes a behavioral cue from Twinkle Tray. The interface uses restrained tonal layers, familiar controls, and the user's system accent instead of a decorative brand skin. This is a product surface, so familiarity is a feature. Brightness is always the first task, and secondary capabilities remain progressively disclosed.",
+    "keyCharacteristics": [
+      "Native Windows typography and system-theme behavior.",
+      "One obvious brightness control per adjustable display.",
+      "Soft, tonal separation with borders before shadows.",
+      "Immediate local feedback with calm pending and error states.",
+      "Compact structure with enough spacing to remain touch and keyboard friendly."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "The Windows accent is reserved for current value, focus, selection, and the primary command. It must not tint inactive cards or decorate headings.", "section": "colors" },
+      { "name": "The Native Type Rule", "body": "UI labels, values, buttons, and settings always use the system family with normal letter spacing.", "section": "typography" },
+      { "name": "The Flat Instrument Rule", "body": "If a component remains inside a window during normal use, it is flat.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do follow the Windows light/dark theme and calibrated system accent.",
+      "Do keep brightness as the first and most visually prominent control for every adjustable display.",
+      "Do preserve focus, pointer capture, numeric input, and row identity during hardware refresh."
+    ],
+    "donts": [
+      "Don't resemble a feature-stuffed monitor manager.",
+      "Don't build a card-heavy SaaS dashboard.",
+      "Don't resemble an RGB gaming control center.",
+      "Don't expose legacy named brightness profiles, duplicate tray commands, or diagnostic logs as primary navigation."
+    ]
+  }
+}

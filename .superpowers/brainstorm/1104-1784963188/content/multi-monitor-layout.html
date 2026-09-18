@@ -1,0 +1,465 @@
+<style>
+  :root {
+    --mm-accent: #2aa7ff;
+    --mm-bg: #11171b;
+    --mm-glass: rgba(24, 31, 36, 0.94);
+    --mm-surface: rgba(255,255,255,0.045);
+    --mm-hover: rgba(255,255,255,0.075);
+    --mm-border: rgba(207,226,236,0.17);
+    --mm-border-strong: rgba(207,226,236,0.28);
+    --mm-text: #f6f9fb;
+    --mm-muted: #aeb9c0;
+    --mm-subtle: #77858e;
+  }
+
+  .mm-shell {
+    color: var(--mm-text);
+    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    letter-spacing: 0;
+  }
+
+  .mm-shell > h2 {
+    margin: 0 0 7px;
+    color: var(--mm-text);
+    font-size: 27px;
+    letter-spacing: 0;
+  }
+
+  .mm-shell > .subtitle {
+    max-width: 780px;
+    margin-bottom: 22px;
+    line-height: 1.65;
+  }
+
+  .mm-layouts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .mm-option {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.025);
+    cursor: pointer;
+    transition: border-color 120ms ease-out, background 120ms ease-out, transform 100ms ease-out;
+  }
+
+  .mm-option:hover {
+    border-color: rgba(42,167,255,0.5);
+    background: rgba(42,167,255,0.035);
+  }
+
+  .mm-option:active {
+    transform: scale(0.995);
+  }
+
+  .mm-option.selected {
+    border-color: var(--mm-accent);
+    box-shadow: 0 0 0 1px var(--mm-accent);
+  }
+
+  .mm-preview {
+    min-height: 560px;
+    padding: 26px 12px;
+    background:
+      linear-gradient(145deg, rgba(9,14,18,0.97), rgba(32,40,45,0.95)),
+      var(--mm-bg);
+  }
+
+  .mm-flyout {
+    width: min(100%, 330px);
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--mm-border);
+    border-radius: 12px;
+    background: var(--mm-glass);
+    box-shadow: 0 18px 54px rgba(0,0,0,0.34);
+  }
+
+  .mm-flyout::before {
+    content: "";
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(42,167,255,0.8), rgba(255,255,255,0.5), transparent);
+  }
+
+  .mm-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .mm-header strong,
+  .mm-header span {
+    display: block;
+  }
+
+  .mm-header strong {
+    font-size: 12px;
+  }
+
+  .mm-header span {
+    margin-top: 2px;
+    color: var(--mm-muted);
+    font-size: 10px;
+  }
+
+  .mm-head-actions {
+    color: var(--mm-muted);
+    font-size: 16px;
+    word-spacing: 8px;
+  }
+
+  .mm-monitor {
+    padding: 13px 14px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.075);
+  }
+
+  .mm-monitor:last-child {
+    border-bottom: 0;
+  }
+
+  .mm-monitor.is-focused {
+    background: rgba(42,167,255,0.045);
+    box-shadow: inset 2px 0 var(--mm-accent);
+  }
+
+  .mm-monitor-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .mm-identity {
+    min-width: 0;
+  }
+
+  .mm-identity strong,
+  .mm-identity span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mm-identity strong {
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .mm-identity span {
+    margin-top: 2px;
+    color: var(--mm-muted);
+    font-size: 9px;
+  }
+
+  .mm-value {
+    display: grid;
+    place-items: center;
+    width: 49px;
+    height: 28px;
+    border: 1px solid var(--mm-border-strong);
+    border-radius: 8px;
+    background: var(--mm-surface);
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  .mm-slider-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0,1fr) 28px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mm-step {
+    display: grid;
+    place-items: center;
+    height: 28px;
+    border: 1px solid var(--mm-border);
+    border-radius: 8px;
+    color: var(--mm-text);
+    background: var(--mm-surface);
+    font-size: 13px;
+  }
+
+  .mm-track {
+    position: relative;
+    height: 4px;
+    overflow: visible;
+    border-radius: 999px;
+    background: rgba(188,204,213,0.25);
+  }
+
+  .mm-track::before {
+    content: "";
+    display: block;
+    width: var(--value);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--mm-accent);
+  }
+
+  .mm-track::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--value) - 7px);
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #0588df;
+    box-shadow: 0 0 0 2px #0588df;
+  }
+
+  .mm-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 9px;
+  }
+
+  .mm-preset {
+    display: grid;
+    place-items: center;
+    height: 26px;
+    border: 1px solid var(--mm-border);
+    border-radius: 7px;
+    color: var(--mm-muted);
+    background: rgba(255,255,255,0.025);
+    font-size: 10px;
+  }
+
+  .mm-preset.active {
+    color: white;
+    border-color: rgba(42,167,255,0.65);
+    background: rgba(5,136,223,0.55);
+  }
+
+  .mm-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.075);
+  }
+
+  .mm-tab {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: 30px;
+    padding: 0 4px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: var(--mm-muted);
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mm-tab.active {
+    color: white;
+    border-color: var(--mm-border);
+    background: var(--mm-hover);
+  }
+
+  .mm-master {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.075);
+    background: rgba(255,255,255,0.025);
+  }
+
+  .mm-master .mm-monitor-head {
+    margin-bottom: 8px;
+  }
+
+  .mm-collapsed-presets {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 9px;
+    color: var(--mm-subtle);
+    font-size: 9px;
+  }
+
+  .mm-layout-copy {
+    padding: 15px 16px 17px;
+  }
+
+  .mm-layout-copy .mm-kicker {
+    color: var(--mm-accent);
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .mm-layout-copy h3 {
+    margin: 5px 0 6px;
+    color: var(--mm-text);
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  .mm-layout-copy p {
+    margin: 0;
+    color: #9eabb3;
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  .mm-layout-copy ul {
+    margin: 10px 0 0;
+    padding-left: 16px;
+    color: #8f9ca5;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .mm-recommendation {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--mm-accent);
+    background: rgba(42,167,255,0.045);
+    color: #aab7bf;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .mm-recommendation strong {
+    color: var(--mm-text);
+  }
+
+  @media (max-width: 1050px) {
+    .mm-layouts {
+      grid-template-columns: 1fr;
+    }
+
+    .mm-preview {
+      min-height: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mm-option {
+      transition: none;
+    }
+  }
+</style>
+
+<div class="mm-shell">
+  <h2>多显示器快速控制排布</h2>
+  <p class="subtitle">三种方案都沿用刚刚确认的 Native Optical Glass。请重点判断：你是否能一眼找到目标显示器，以及快捷亮度是否占用了过多高度。</p>
+
+  <div class="mm-layouts">
+    <section class="mm-option" data-choice="full-rows" onclick="toggleSelect(this)">
+      <div class="mm-preview">
+        <div class="mm-flyout">
+          <div class="mm-header">
+            <div><strong>LumaDeck</strong><span>3 台显示器可调节</span></div>
+            <div class="mm-head-actions">⚙ ×</div>
+          </div>
+          <div class="mm-monitor">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>内置显示器</strong><span>Internal · WMI</span></div><div class="mm-value">38%</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:38%"></div><div class="mm-step">+</div></div>
+            <div class="mm-presets"><div class="mm-preset">25</div><div class="mm-preset">50</div><div class="mm-preset">75</div><div class="mm-preset">100</div></div>
+          </div>
+          <div class="mm-monitor">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>Dell U2723QE</strong><span>External · DDC/CI</span></div><div class="mm-value">72%</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:72%"></div><div class="mm-step">+</div></div>
+            <div class="mm-presets"><div class="mm-preset">25</div><div class="mm-preset">50</div><div class="mm-preset active">75</div><div class="mm-preset">100</div></div>
+          </div>
+          <div class="mm-monitor">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>BenQ ScreenBar Display</strong><span>External · DDC/CI</span></div><div class="mm-value">54%</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:54%"></div><div class="mm-step">+</div></div>
+            <div class="mm-presets"><div class="mm-preset">25</div><div class="mm-preset active">50</div><div class="mm-preset">75</div><div class="mm-preset">100</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="mm-layout-copy">
+        <div class="mm-kicker">方案 A</div>
+        <h3>全部完整展开</h3>
+        <p>每台显示器始终拥有完整滑块、加减和快捷亮度。</p>
+        <ul><li>所有功能零隐藏</li><li>三台显示器后浮窗明显变高</li></ul>
+      </div>
+    </section>
+
+    <section class="mm-option" data-choice="focused-tabs" onclick="toggleSelect(this)">
+      <div class="mm-preview">
+        <div class="mm-flyout">
+          <div class="mm-header">
+            <div><strong>LumaDeck</strong><span>3 台显示器可调节</span></div>
+            <div class="mm-head-actions">⚙ ×</div>
+          </div>
+          <div class="mm-tabs">
+            <div class="mm-tab">内置</div>
+            <div class="mm-tab active">Dell U2723QE</div>
+            <div class="mm-tab">BenQ</div>
+          </div>
+          <div class="mm-monitor" style="padding-top:18px;padding-bottom:18px">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>Dell U2723QE</strong><span>外接显示器 · DDC/CI</span></div><div class="mm-value">72%</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:72%"></div><div class="mm-step">+</div></div>
+            <div class="mm-presets"><div class="mm-preset">25</div><div class="mm-preset">50</div><div class="mm-preset active">75</div><div class="mm-preset">100</div></div>
+          </div>
+          <div class="mm-master">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>全部显示器</strong><span>同步偏移调节</span></div><div class="mm-value">+0</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:50%"></div><div class="mm-step">+</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="mm-layout-copy">
+        <div class="mm-kicker">方案 B</div>
+        <h3>聚焦单台显示器</h3>
+        <p>顶部切换显示器，中央只显示当前设备的完整控制。</p>
+        <ul><li>浮窗高度最稳定</li><li>其他显示器亮度不可同时比较</li></ul>
+      </div>
+    </section>
+
+    <section class="mm-option" data-choice="progressive-focus" onclick="toggleSelect(this)">
+      <div class="mm-preview">
+        <div class="mm-flyout">
+          <div class="mm-header">
+            <div><strong>LumaDeck</strong><span>3 台显示器可调节</span></div>
+            <div class="mm-head-actions">⚙ ×</div>
+          </div>
+          <div class="mm-master">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>全部显示器</strong><span>统一提高或降低</span></div><div class="mm-value">同步</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:50%"></div><div class="mm-step">+</div></div>
+          </div>
+          <div class="mm-monitor">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>内置显示器</strong><span>Internal · WMI</span></div><div class="mm-value">38%</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:38%"></div><div class="mm-step">+</div></div>
+          </div>
+          <div class="mm-monitor is-focused">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>Dell U2723QE</strong><span>External · DDC/CI</span></div><div class="mm-value">72%</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:72%"></div><div class="mm-step">+</div></div>
+            <div class="mm-presets"><div class="mm-preset">25</div><div class="mm-preset">50</div><div class="mm-preset active">75</div><div class="mm-preset">100</div></div>
+          </div>
+          <div class="mm-monitor">
+            <div class="mm-monitor-head"><div class="mm-identity"><strong>BenQ ScreenBar Display</strong><span>External · DDC/CI</span></div><div class="mm-value">54%</div></div>
+            <div class="mm-slider-row"><div class="mm-step">−</div><div class="mm-track" style="--value:54%"></div><div class="mm-step">+</div></div>
+            <div class="mm-collapsed-presets"><span>点击当前行显示快捷亮度</span><span>⌄</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mm-layout-copy">
+        <div class="mm-kicker">方案 C · 推荐</div>
+        <h3>全部可见，当前行展开</h3>
+        <p>所有滑块始终可见；只有正在操作的显示器展开快捷亮度。</p>
+        <ul><li>兼顾比较与浮窗高度</li><li>需要清楚的聚焦与展开动效</li></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="mm-recommendation"><strong>我的判断：</strong>方案 C 最适合 LumaDeck。亮度滑块仍然全部直接可用，四个快捷值不会重复占满每一行，当前目标也更明确。完整面板则继续采用全部展开的纵向列表。</div>
+</div>

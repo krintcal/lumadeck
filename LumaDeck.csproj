@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{A5AC1763-E031-4EF0-A756-75EAFC303280}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>LumaDeckApp</RootNamespace>
+    <AssemblyName>LumaDeck</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkProfile />
+    <TargetFrameworkDirectory>$(MSBuildToolsPath)\</TargetFrameworkDirectory>
+    <_TargetFrameworkDirectories>$(MSBuildToolsPath)\</_TargetFrameworkDirectories>
+    <_FullFrameworkReferenceAssemblyPaths>$(MSBuildToolsPath)\</_FullFrameworkReferenceAssemblyPaths>
+    <WinFXAssemblyDirectory>$(MSBuildToolsPath)\WPF\</WinFXAssemblyDirectory>
+    <StartupObject>LumaDeckApp.Program</StartupObject>
+    <ApplicationIcon>assets\lumen-tray.ico</ApplicationIcon>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\x64\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>5</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\x64\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>5</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="BrightnessControlState.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="AppCommands.cs" />
+    <Compile Include="TrayController.cs" />
+    <Compile Include="TrayFlyout.cs" />
+    <Compile Include="TrayFlyoutRows.cs" />
+    <Compile Include="OpticalSignal.cs" />
+    <Compile Include="SegmentedBrightnessRail.cs" />
+    <Compile Include="TrayIconStateController.cs" />
+    <Compile Include="SettingsPage.cs" />
+    <Compile Include="AboutPage.cs" />
+    <Compile Include="ProductShellWindow.cs" />
+    <Compile Include="DisplaysPage.cs" />
+    <Compile Include="QuickValueEditor.cs" />
+    <Compile Include="QuickBrightnessPage.cs" />
+    <Compile Include="MccsCapabilitiesParser.cs" />
+    <Compile Include="Models.cs" />
+    <Compile Include="MonitorServices.cs" />
+    <Compile Include="MonitorCommandScheduler.cs" />
+    <Compile Include="MonitorDiscoveryCoordinator.cs" />
+    <Compile Include="MonitorSnapshotService.cs" />
+    <Compile Include="MonitorAdvancedCapabilitiesService.cs" />
+    <Compile Include="WindowChromeService.cs" />
+    <Compile Include="Theme.cs" />
+    <Compile Include="UiMotion.cs" />
+    <Compile Include="BackdropService.cs" />
+    <Compile Include="Services.cs" />
+    <Compile Include="Icons.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="assets\lumen-tray.ico">
+      <LogicalName>LumaDeckApp.assets.lumen-tray.ico</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\lumen-tray-writing.ico">
+      <LogicalName>LumaDeckApp.assets.lumen-tray-writing.ico</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="assets\lumen-tray-unavailable.ico">
+      <LogicalName>LumaDeckApp.assets.lumen-tray-unavailable.ico</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

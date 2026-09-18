@@ -1,0 +1,825 @@
+<style>
+  :root {
+    --nog-accent: #2aa7ff;
+    --nog-accent-strong: #0588df;
+    --nog-ink: #f6f9fb;
+    --nog-muted: #aeb9c0;
+    --nog-subtle: #7f8c94;
+    --nog-stroke: rgba(206, 225, 236, 0.18);
+    --nog-stroke-strong: rgba(206, 225, 236, 0.28);
+    --nog-glass: rgba(22, 29, 34, 0.86);
+    --nog-control: rgba(255, 255, 255, 0.055);
+    --nog-control-hover: rgba(255, 255, 255, 0.09);
+    --nog-shadow: 0 22px 70px rgba(0, 0, 0, 0.34), 0 4px 18px rgba(0, 0, 0, 0.22);
+  }
+
+  .nog-shell {
+    color: var(--nog-ink);
+    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    letter-spacing: 0;
+  }
+
+  .nog-intro {
+    max-width: 760px;
+    margin-bottom: 24px;
+  }
+
+  .nog-intro h2 {
+    margin: 0 0 8px;
+    color: var(--nog-ink);
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .nog-intro p {
+    margin: 0;
+    color: #a7b2ba;
+    line-height: 1.65;
+  }
+
+  .nog-stage {
+    position: relative;
+    overflow: hidden;
+    min-height: 500px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background:
+      linear-gradient(120deg, rgba(8, 15, 21, 0.92), rgba(34, 42, 47, 0.82)),
+      #11171b;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+  }
+
+  .nog-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.34;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  .nog-desktop-label {
+    position: absolute;
+    left: 24px;
+    top: 22px;
+    color: rgba(255,255,255,0.48);
+    font-size: 12px;
+  }
+
+  .nog-flyout {
+    position: absolute;
+    right: 34px;
+    bottom: 34px;
+    width: min(382px, calc(100% - 40px));
+    overflow: hidden;
+    border: 1px solid var(--nog-stroke);
+    border-radius: 12px;
+    background: var(--nog-glass);
+    box-shadow: var(--nog-shadow);
+    backdrop-filter: blur(28px) saturate(125%);
+    transform-origin: 82% 100%;
+    animation: nog-enter 167ms cubic-bezier(0, 0, 0, 1) both;
+  }
+
+  .nog-flyout::before {
+    content: "";
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(92, 198, 255, 0.8), rgba(255,255,255,0.52), transparent);
+    opacity: 0.7;
+  }
+
+  @keyframes nog-enter {
+    from { opacity: 0; transform: translateY(7px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .nog-toolbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 14px 0 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.075);
+  }
+
+  .nog-brand {
+    display: grid;
+    gap: 2px;
+  }
+
+  .nog-brand strong {
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .nog-brand span {
+    color: var(--nog-muted);
+    font-size: 11px;
+  }
+
+  .nog-toolbar-actions {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nog-icon-button,
+  .nog-step {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    color: var(--nog-muted);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    transition: background 83ms linear, border-color 83ms linear, transform 90ms ease-out;
+  }
+
+  .nog-icon-button:hover,
+  .nog-step:hover {
+    color: var(--nog-ink);
+    border-color: var(--nog-stroke);
+    background: var(--nog-control-hover);
+  }
+
+  .nog-icon-button:active,
+  .nog-step:active,
+  .nog-preset:active {
+    transform: scale(0.98);
+  }
+
+  .nog-monitor {
+    padding: 16px 18px 18px;
+  }
+
+  .nog-monitor-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 13px;
+  }
+
+  .nog-monitor-name {
+    min-width: 0;
+  }
+
+  .nog-monitor-name strong {
+    display: block;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nog-monitor-name span {
+    display: block;
+    margin-top: 3px;
+    color: var(--nog-muted);
+    font-size: 11px;
+  }
+
+  .nog-value-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .nog-value {
+    width: 56px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid var(--nog-stroke-strong);
+    border-radius: 8px;
+    outline: none;
+    background: rgba(255,255,255,0.055);
+    color: var(--nog-ink);
+    font: 650 14px/1 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    text-align: center;
+    transition: border-color 120ms ease-out, background 120ms ease-out;
+  }
+
+  .nog-value:focus {
+    border-color: var(--nog-accent);
+    box-shadow: 0 0 0 1px var(--nog-accent);
+  }
+
+  .nog-percent {
+    color: var(--nog-muted);
+    font-size: 12px;
+  }
+
+  .nog-slider-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nog-step {
+    border-color: var(--nog-stroke);
+    background: var(--nog-control);
+    color: var(--nog-ink);
+    font-size: 16px;
+  }
+
+  .nog-slider {
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    accent-color: var(--nog-accent);
+    cursor: pointer;
+  }
+
+  .nog-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--nog-accent) 0 var(--nog-progress, 72%), rgba(181, 199, 208, 0.32) var(--nog-progress, 72%) 100%);
+  }
+
+  .nog-slider::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border: 3px solid #eaf8ff;
+    border-radius: 50%;
+    background: var(--nog-accent-strong);
+    box-shadow: 0 0 0 2px var(--nog-accent-strong);
+    appearance: none;
+  }
+
+  .nog-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 13px;
+  }
+
+  .nog-preset {
+    height: 31px;
+    padding: 0;
+    border: 1px solid var(--nog-stroke);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.035);
+    color: var(--nog-muted);
+    font: 550 12px/1 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    cursor: pointer;
+    transition: color 120ms ease-out, border-color 120ms ease-out, background 120ms ease-out, transform 90ms ease-out;
+  }
+
+  .nog-preset:hover {
+    color: var(--nog-ink);
+    background: var(--nog-control-hover);
+  }
+
+  .nog-preset.is-active {
+    color: #f8fcff;
+    border-color: rgba(42, 167, 255, 0.72);
+    background: rgba(5, 136, 223, 0.58);
+  }
+
+  .nog-sync {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+    margin: 2px 18px 0;
+    padding: 0 0 12px;
+    color: var(--nog-subtle);
+    border-top: 1px solid rgba(255,255,255,0.07);
+    font-size: 11px;
+  }
+
+  .nog-sync span {
+    margin-top: 10px;
+  }
+
+  .nog-sync.is-pending {
+    color: #bcdff3;
+  }
+
+  .nog-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+    gap: 18px;
+    margin-top: 18px;
+  }
+
+  .nog-window {
+    overflow: hidden;
+    min-width: 0;
+    border: 1px solid var(--nog-stroke);
+    border-radius: 10px;
+    background: #161d21;
+    box-shadow: 0 16px 44px rgba(0,0,0,0.2);
+  }
+
+  .nog-titlebar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    height: 42px;
+    padding: 0 12px 0 16px;
+    background: rgba(255,255,255,0.025);
+    color: var(--nog-ink);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .nog-caption {
+    color: var(--nog-muted);
+    font-size: 16px;
+    word-spacing: 14px;
+  }
+
+  .nog-panel-body {
+    min-height: 330px;
+    padding: 22px 24px 26px;
+    background:
+      linear-gradient(180deg, rgba(29, 50, 61, 0.46), rgba(22, 29, 33, 0) 140px),
+      #161d21;
+  }
+
+  .nog-page-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .nog-page-head h3 {
+    margin: 0 0 4px;
+    color: var(--nog-ink);
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .nog-page-head p {
+    margin: 0;
+    color: var(--nog-muted);
+    font-size: 12px;
+  }
+
+  .nog-count {
+    padding-top: 4px;
+    color: var(--nog-muted);
+    font-size: 12px;
+  }
+
+  .nog-panel-monitor {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.48fr) minmax(250px, 1fr);
+    gap: 22px;
+    padding: 20px 0 14px;
+  }
+
+  .nog-panel-identity strong {
+    display: block;
+    font-size: 14px;
+  }
+
+  .nog-panel-identity span {
+    display: block;
+    margin-top: 4px;
+    color: var(--nog-muted);
+    font-size: 11px;
+  }
+
+  .nog-panel-control .nog-slider-row {
+    grid-template-columns: 34px minmax(160px, 1fr) 34px 70px;
+  }
+
+  .nog-panel-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    border: 1px solid var(--nog-stroke);
+    border-radius: 8px;
+    background: var(--nog-control);
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .nog-disclosure {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 13px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--nog-muted);
+    font: 550 11px/1 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  }
+
+  .nog-disclosure i {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--nog-stroke);
+    border-radius: 50%;
+    color: var(--nog-ink);
+    font-style: normal;
+  }
+
+  .nog-settings-body {
+    min-height: 330px;
+    padding: 8px 20px 16px;
+    background: #161d21;
+  }
+
+  .nog-setting-section {
+    padding: 16px 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+  }
+
+  .nog-setting-section:last-child {
+    border-bottom: 0;
+  }
+
+  .nog-setting-section h4 {
+    margin: 0 0 12px;
+    font-size: 13px;
+  }
+
+  .nog-setting-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    min-height: 44px;
+  }
+
+  .nog-setting-copy strong,
+  .nog-setting-copy span {
+    display: block;
+  }
+
+  .nog-setting-copy strong {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .nog-setting-copy span {
+    margin-top: 3px;
+    color: var(--nog-muted);
+    font-size: 10px;
+  }
+
+  .nog-toggle {
+    position: relative;
+    width: 38px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--nog-accent-strong);
+  }
+
+  .nog-toggle::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  .nog-select {
+    min-width: 72px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--nog-stroke);
+    border-radius: 8px;
+    background: var(--nog-control);
+    color: var(--nog-ink);
+  }
+
+  .nog-quick-inputs {
+    display: grid;
+    grid-template-columns: repeat(4, 54px);
+    gap: 7px;
+  }
+
+  .nog-quick-inputs span {
+    display: grid;
+    place-items: center;
+    height: 32px;
+    border: 1px solid var(--nog-stroke);
+    border-radius: 8px;
+    background: var(--nog-control);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .nog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.025);
+  }
+
+  .nog-button {
+    height: 34px;
+    padding: 0 15px;
+    border: 1px solid var(--nog-stroke);
+    border-radius: 8px;
+    background: var(--nog-control);
+    color: var(--nog-ink);
+    font: 550 12px/1 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  }
+
+  .nog-button.primary {
+    border-color: var(--nog-accent-strong);
+    background: var(--nog-accent-strong);
+    color: white;
+  }
+
+  .nog-notes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 18px 0 22px;
+  }
+
+  .nog-note {
+    padding: 14px;
+    border-top: 2px solid rgba(42, 167, 255, 0.55);
+    background: rgba(255,255,255,0.035);
+  }
+
+  .nog-note strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--nog-ink);
+    font-size: 12px;
+  }
+
+  .nog-note span {
+    color: #9eabb3;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .nog-choice-title {
+    margin-top: 28px;
+  }
+
+  @media (max-width: 980px) {
+    .nog-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .nog-notes {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .nog-stage {
+      min-height: 470px;
+    }
+
+    .nog-flyout {
+      right: 20px;
+      bottom: 20px;
+    }
+
+    .nog-panel-monitor {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .nog-panel-control .nog-slider-row {
+      grid-template-columns: 34px minmax(120px, 1fr) 34px;
+    }
+
+    .nog-panel-value {
+      grid-column: 2;
+    }
+
+    .nog-notes {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nog-flyout {
+      animation: none;
+    }
+
+    .nog-icon-button,
+    .nog-step,
+    .nog-preset {
+      transition: none;
+    }
+  }
+</style>
+
+<div class="nog-shell">
+  <div class="nog-intro">
+    <h2>Native Optical Glass</h2>
+    <p>第一轮视觉结构：把玻璃材质限制在托盘浮窗，把完整面板和设置保持为安静的 Mica 式层级。下面的亮度滑块和快捷值可以直接操作，但只影响这张视觉稿。</p>
+  </div>
+
+  <section class="nog-stage" aria-label="快速控制浮窗视觉稿">
+    <div class="nog-desktop-label">快速控制 · Desktop Acrylic</div>
+    <div class="nog-flyout">
+      <div class="nog-toolbar">
+        <div class="nog-brand">
+          <strong>LumaDeck</strong>
+          <span>1 台显示器可调节</span>
+        </div>
+        <div class="nog-toolbar-actions">
+          <button class="nog-icon-button" type="button" title="设置" aria-label="设置">⚙</button>
+          <button class="nog-icon-button" type="button" title="关闭" aria-label="关闭">×</button>
+        </div>
+      </div>
+
+      <div class="nog-monitor">
+        <div class="nog-monitor-head">
+          <div class="nog-monitor-name">
+            <strong>Generic PnP Monitor</strong>
+            <span>外接显示器 · DDC/CI</span>
+          </div>
+          <div class="nog-value-wrap">
+            <input class="nog-value" id="nogValue" value="72" inputmode="numeric" aria-label="亮度数值">
+            <span class="nog-percent">%</span>
+          </div>
+        </div>
+
+        <div class="nog-slider-row">
+          <button class="nog-step" type="button" id="nogMinus" aria-label="亮度降低 1">−</button>
+          <input class="nog-slider" id="nogSlider" type="range" min="0" max="100" value="72" aria-label="亮度">
+          <button class="nog-step" type="button" id="nogPlus" aria-label="亮度提高 1">+</button>
+        </div>
+
+        <div class="nog-presets" id="nogPresets">
+          <button class="nog-preset" type="button" data-value="25">25</button>
+          <button class="nog-preset" type="button" data-value="50">50</button>
+          <button class="nog-preset" type="button" data-value="75">75</button>
+          <button class="nog-preset" type="button" data-value="100">100</button>
+        </div>
+      </div>
+
+      <div class="nog-sync" id="nogSync"><span>本地即时响应 · 设备已同步</span></div>
+    </div>
+  </section>
+
+  <div class="nog-grid">
+    <section class="nog-window" aria-label="完整面板视觉稿">
+      <div class="nog-titlebar">
+        <span>LumaDeck</span>
+        <span class="nog-caption">— □ ×</span>
+      </div>
+      <div class="nog-panel-body">
+        <div class="nog-page-head">
+          <div>
+            <h3>显示器</h3>
+            <p>亮度和显示控制</p>
+          </div>
+          <div class="nog-count">1 / 1 可调节</div>
+        </div>
+        <div class="nog-panel-monitor">
+          <div class="nog-panel-identity">
+            <strong>Generic PnP Monitor</strong>
+            <span>外接显示器 · DDC/CI</span>
+          </div>
+          <div class="nog-panel-control">
+            <div class="nog-slider-row">
+              <button class="nog-step" type="button">−</button>
+              <input class="nog-slider" type="range" min="0" max="100" value="72" aria-label="面板亮度">
+              <button class="nog-step" type="button">+</button>
+              <div class="nog-panel-value">72%</div>
+            </div>
+            <button class="nog-disclosure" type="button"><i>⌄</i>更多控制</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="nog-window" aria-label="设置视觉稿">
+      <div class="nog-titlebar">
+        <span>LumaDeck 设置</span>
+        <span class="nog-caption">— □ ×</span>
+      </div>
+      <div class="nog-settings-body">
+        <div class="nog-setting-section">
+          <h4>常规</h4>
+          <div class="nog-setting-row">
+            <div class="nog-setting-copy">
+              <strong>启动时显示快速控制</strong>
+              <span>在托盘启动后直接打开控制浮窗</span>
+            </div>
+            <div class="nog-toggle" aria-label="已开启"></div>
+          </div>
+          <div class="nog-setting-row">
+            <div class="nog-setting-copy">
+              <strong>显示器刷新间隔</strong>
+              <span>后台重新读取显示器状态</span>
+            </div>
+            <button class="nog-select" type="button">4 秒⌄</button>
+          </div>
+        </div>
+        <div class="nog-setting-section">
+          <h4>快捷亮度</h4>
+          <div class="nog-setting-row">
+            <div class="nog-setting-copy">
+              <strong>四个快捷数值</strong>
+              <span>范围 0–100，可直接输入</span>
+            </div>
+            <div class="nog-quick-inputs"><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+        </div>
+        <div class="nog-setting-section">
+          <div class="nog-setting-row">
+            <div class="nog-setting-copy">
+              <strong>诊断与支持</strong>
+              <span>查看本地运行日志，不上传数据</span>
+            </div>
+            <button class="nog-button" type="button">打开日志</button>
+          </div>
+        </div>
+      </div>
+      <div class="nog-footer">
+        <button class="nog-button" type="button">恢复默认值</button>
+        <button class="nog-button primary" type="button">保存设置</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="nog-notes">
+    <div class="nog-note"><strong>材质有边界</strong><span>Acrylic 只用于托盘浮窗，完整窗口保持稳定实色与轻微环境染色。</span></div>
+    <div class="nog-note"><strong>滑块零延迟</strong><span>指针、轨道点击、数字和快捷值先在本地同步，硬件写入状态另行反馈。</span></div>
+    <div class="nog-note"><strong>统一 8px 几何</strong><span>按钮、输入、容器使用同一圆角规则，仅滑块和真正开关使用圆形。</span></div>
+    <div class="nog-note"><strong>动效只解释状态</strong><span>167ms 浮窗进入、83ms 悬停、90ms 按压；拖动亮度不使用缓动。</span></div>
+  </div>
+
+  <h3 class="nog-choice-title">这套材质、密度和层级是否符合你的预期？</h3>
+  <p class="subtitle">选择最接近你的感受；下一轮会据此细化排布和动效。</p>
+  <div class="options">
+    <div class="option" data-choice="approved" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content"><h3>方向正确</h3><p>保持这套克制玻璃感，继续细化布局和动效。</p></div>
+    </div>
+    <div class="option" data-choice="more-expressive" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content"><h3>视觉张力不够</h3><p>增加更明显的光学反馈、背景变化和交互动效。</p></div>
+    </div>
+    <div class="option" data-choice="more-compact" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content"><h3>仍然偏重</h3><p>进一步压缩材质和装饰，让界面更接近系统快速设置。</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const slider = document.getElementById("nogSlider");
+    const value = document.getElementById("nogValue");
+    const minus = document.getElementById("nogMinus");
+    const plus = document.getElementById("nogPlus");
+    const presets = Array.from(document.querySelectorAll(".nog-preset"));
+    const sync = document.getElementById("nogSync");
+    let timer = null;
+
+    function setBrightness(next) {
+      const number = Math.max(0, Math.min(100, Number.parseInt(next, 10) || 0));
+      slider.value = String(number);
+      value.value = String(number);
+      slider.style.setProperty("--nog-progress", number + "%");
+      presets.forEach(button => button.classList.toggle("is-active", Number(button.dataset.value) === number));
+      sync.classList.add("is-pending");
+      sync.firstElementChild.textContent = "正在写入设备 · 本地界面不等待";
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        sync.classList.remove("is-pending");
+        sync.firstElementChild.textContent = "本地即时响应 · 设备已同步";
+      }, 260);
+    }
+
+    slider.addEventListener("input", event => setBrightness(event.target.value));
+    value.addEventListener("change", event => setBrightness(event.target.value));
+    minus.addEventListener("click", () => setBrightness(Number(slider.value) - 1));
+    plus.addEventListener("click", () => setBrightness(Number(slider.value) + 1));
+    presets.forEach(button => button.addEventListener("click", () => setBrightness(button.dataset.value)));
+    setBrightness(72);
+  })();
+</script>

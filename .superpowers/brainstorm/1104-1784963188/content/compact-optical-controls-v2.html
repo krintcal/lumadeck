@@ -1,0 +1,730 @@
+<style>
+  :root {
+    --cog-accent: #49a8e8;
+    --cog-accent-soft: rgba(73, 168, 232, 0.16);
+    --cog-bg: #101518;
+    --cog-surface: rgba(30, 36, 40, 0.94);
+    --cog-panel: #1b2024;
+    --cog-control: #252b2f;
+    --cog-control-hover: #30373b;
+    --cog-line: rgba(255, 255, 255, 0.11);
+    --cog-line-strong: rgba(255, 255, 255, 0.19);
+    --cog-text: #f4f6f7;
+    --cog-muted: #aab3b8;
+    --cog-dim: #7f8a90;
+    --cog-radius: 8px;
+    --cog-fast: 83ms;
+    --cog-standard: 167ms;
+  }
+
+  .cog-shell {
+    color: var(--cog-text);
+    font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    letter-spacing: 0;
+  }
+
+  .cog-intro {
+    max-width: 780px;
+    margin-bottom: 22px;
+  }
+
+  .cog-intro h2 {
+    margin: 0 0 7px;
+    font-size: 27px;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .cog-intro p {
+    margin: 0;
+    color: var(--cog-muted);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .cog-stage {
+    position: relative;
+    min-height: 420px;
+    overflow: hidden;
+    border: 1px solid var(--cog-line);
+    border-radius: var(--cog-radius);
+    background: #0c1114;
+  }
+
+  .cog-stage::before,
+  .cog-stage::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .cog-stage::before {
+    inset: 0 58% 0 0;
+    background: #11191e;
+    clip-path: polygon(0 0, 100% 0, 72% 100%, 0 100%);
+  }
+
+  .cog-stage::after {
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 40px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(15, 20, 23, 0.86);
+  }
+
+  .cog-desktop-label {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 12px;
+  }
+
+  .cog-flyout {
+    position: absolute;
+    z-index: 2;
+    right: 28px;
+    bottom: 58px;
+    width: min(366px, calc(100% - 36px));
+    overflow: hidden;
+    border: 1px solid var(--cog-line-strong);
+    border-radius: var(--cog-radius);
+    background: var(--cog-surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(18px) saturate(112%);
+    animation: cog-enter var(--cog-standard) cubic-bezier(.16, 1, .3, 1) both;
+  }
+
+  @keyframes cog-enter {
+    from { opacity: 0; transform: translateY(7px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .cog-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 42px;
+    padding: 0 8px 0 14px;
+  }
+
+  .cog-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .cog-brand strong {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .cog-brand span,
+  .cog-monitor-copy span,
+  .cog-inline-state,
+  .cog-setting-copy span {
+    color: var(--cog-muted);
+    font-size: 12px;
+  }
+
+  .cog-toolbar-actions {
+    display: flex;
+    gap: 2px;
+  }
+
+  .cog-icon-button,
+  .cog-step {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    color: var(--cog-text);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    transition: background var(--cog-fast) ease-out;
+  }
+
+  .cog-icon-button {
+    font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+    font-size: 13px;
+  }
+
+  .cog-icon-button:hover,
+  .cog-step:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .cog-icon-button:active,
+  .cog-step:active,
+  .cog-segment button:active,
+  .cog-action:active {
+    transform: scale(.97);
+  }
+
+  .cog-monitor {
+    padding: 6px 14px 14px;
+  }
+
+  .cog-monitor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+  }
+
+  .cog-monitor-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .cog-monitor-copy strong {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cog-value-group {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 30px;
+    border-bottom: 1px solid var(--cog-line-strong);
+  }
+
+  .cog-value {
+    width: 38px;
+    border: 0;
+    outline: 0;
+    color: var(--cog-text);
+    background: transparent;
+    font: 600 16px/30px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    text-align: right;
+  }
+
+  .cog-percent {
+    padding-left: 2px;
+    color: var(--cog-muted);
+    font-size: 12px;
+  }
+
+  .cog-control-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .cog-step {
+    border: 1px solid var(--cog-line);
+    background: rgba(255, 255, 255, 0.035);
+    font-size: 16px;
+  }
+
+  .cog-range {
+    --cog-progress: 72%;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    appearance: none;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .cog-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--cog-accent) 0 var(--cog-progress), #4a5358 var(--cog-progress) 100%);
+  }
+
+  .cog-range::-webkit-slider-thumb {
+    width: 15px;
+    height: 15px;
+    margin-top: -5.5px;
+    appearance: none;
+    border: 2px solid #172027;
+    border-radius: 50%;
+    background: #f7fbfd;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  .cog-range::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: #4a5358;
+  }
+
+  .cog-range::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--cog-accent);
+  }
+
+  .cog-range::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border: 2px solid #172027;
+    border-radius: 50%;
+    background: #f7fbfd;
+  }
+
+  .cog-bottom-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .cog-segment {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    overflow: hidden;
+    height: 30px;
+    border: 1px solid var(--cog-line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .cog-segment button {
+    position: relative;
+    border: 0;
+    border-left: 1px solid var(--cog-line);
+    color: var(--cog-muted);
+    background: transparent;
+    font: 12px/1 "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    cursor: pointer;
+    transition: color var(--cog-fast) ease-out, background var(--cog-fast) ease-out;
+  }
+
+  .cog-segment button:first-child { border-left: 0; }
+  .cog-segment button:hover { color: var(--cog-text); background: rgba(255, 255, 255, 0.06); }
+  .cog-segment button.is-active { color: #f7fbfd; background: var(--cog-accent-soft); }
+  .cog-segment button.is-active::after {
+    content: "";
+    position: absolute;
+    right: 9px;
+    bottom: 4px;
+    left: 9px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--cog-accent);
+  }
+
+  .cog-inline-state {
+    min-width: 42px;
+    color: var(--cog-dim);
+    text-align: right;
+    transition: color var(--cog-fast) ease-out;
+  }
+
+  .cog-inline-state.is-writing { color: var(--cog-accent); }
+
+  .cog-window-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .cog-window {
+    overflow: hidden;
+    border: 1px solid var(--cog-line);
+    border-radius: var(--cog-radius);
+    background: var(--cog-panel);
+  }
+
+  .cog-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 38px;
+    padding-left: 14px;
+    border-bottom: 1px solid var(--cog-line);
+    color: #dfe4e7;
+    font-size: 12px;
+  }
+
+  .cog-caption {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    color: var(--cog-muted);
+    font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  }
+
+  .cog-caption span {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 100%;
+  }
+
+  .cog-window-body { padding: 18px; }
+
+  .cog-page-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .cog-page-head h3,
+  .cog-settings-head h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .cog-page-head p,
+  .cog-settings-head p {
+    margin: 3px 0 0;
+    color: var(--cog-muted);
+    font-size: 12px;
+  }
+
+  .cog-count {
+    color: var(--cog-muted);
+    font-size: 12px;
+  }
+
+  .cog-device-row {
+    display: grid;
+    grid-template-columns: minmax(148px, .75fr) minmax(220px, 1.25fr);
+    gap: 18px;
+    align-items: center;
+    min-height: 78px;
+    border-top: 1px solid var(--cog-line);
+    border-bottom: 1px solid var(--cog-line);
+  }
+
+  .cog-device-control .cog-control-row { margin: 0; grid-template-columns: 28px minmax(0, 1fr) 28px 48px; gap: 7px; }
+  .cog-device-control .cog-step { width: 28px; height: 28px; }
+  .cog-panel-value { color: var(--cog-text); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+
+  .cog-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    color: var(--cog-muted);
+    background: transparent;
+    font: 12px/1.2 inherit;
+    cursor: pointer;
+  }
+
+  .cog-more:hover { color: var(--cog-text); }
+
+  .cog-settings-head { padding-bottom: 13px; }
+
+  .cog-setting-group {
+    border-top: 1px solid var(--cog-line);
+  }
+
+  .cog-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 54px;
+    border-bottom: 1px solid var(--cog-line);
+  }
+
+  .cog-setting-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .cog-setting-copy strong {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .cog-toggle {
+    position: relative;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 18px;
+    border-radius: 9px;
+    background: var(--cog-accent);
+  }
+
+  .cog-toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+  }
+
+  .cog-mini-inputs {
+    display: flex;
+    gap: 5px;
+  }
+
+  .cog-mini-inputs span,
+  .cog-select,
+  .cog-action {
+    min-width: 36px;
+    height: 28px;
+    border: 1px solid var(--cog-line);
+    border-radius: 6px;
+    color: var(--cog-text);
+    background: var(--cog-control);
+    font: 12px/1 inherit;
+  }
+
+  .cog-mini-inputs span {
+    display: grid;
+    place-items: center;
+  }
+
+  .cog-select,
+  .cog-action { padding: 0 9px; cursor: pointer; }
+  .cog-select:hover,
+  .cog-action:hover { background: var(--cog-control-hover); }
+
+  .cog-action.primary {
+    border-color: transparent;
+    color: #071117;
+    background: var(--cog-accent);
+    font-weight: 600;
+  }
+
+  .cog-settings-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    padding-top: 12px;
+  }
+
+  .cog-principles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--cog-line);
+    border-bottom: 1px solid var(--cog-line);
+    margin-top: 18px;
+  }
+
+  .cog-principle {
+    padding: 13px 14px;
+    border-left: 1px solid var(--cog-line);
+  }
+
+  .cog-principle:first-child { border-left: 0; }
+  .cog-principle strong { display: block; margin-bottom: 4px; font-size: 12px; }
+  .cog-principle span { color: var(--cog-muted); font-size: 12px; line-height: 1.5; }
+
+  .cog-choice-title {
+    margin: 24px 0 5px;
+    font-size: 18px;
+  }
+
+  @media (max-width: 820px) {
+    .cog-window-grid { grid-template-columns: 1fr; }
+    .cog-principles { grid-template-columns: 1fr 1fr; }
+    .cog-principle:nth-child(3) { border-left: 0; border-top: 1px solid var(--cog-line); }
+    .cog-principle:nth-child(4) { border-top: 1px solid var(--cog-line); }
+  }
+
+  @media (max-width: 560px) {
+    .cog-stage { min-height: 360px; }
+    .cog-flyout { right: 18px; bottom: 54px; width: calc(100% - 36px); }
+    .cog-device-row { grid-template-columns: 1fr; gap: 10px; padding: 13px 0; }
+    .cog-principles { grid-template-columns: 1fr; }
+    .cog-principle { border-top: 1px solid var(--cog-line); border-left: 0; }
+    .cog-principle:first-child { border-top: 0; }
+    .cog-setting-row { align-items: flex-start; flex-direction: column; padding: 11px 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cog-flyout { animation: none; }
+    .cog-icon-button,
+    .cog-step,
+    .cog-segment button,
+    .cog-inline-state { transition: none; }
+  }
+</style>
+
+<div class="cog-shell">
+  <div class="cog-intro">
+    <h2>方向 C：紧凑光学控制</h2>
+    <p>把 Acrylic 限定为托盘浮窗的轻微环境融合，取消装饰性玻璃层、常驻状态栏和分散卡片。信息与控制合并到最短路径，视觉更接近 Windows 11 快速设置。</p>
+  </div>
+
+  <section class="cog-stage" aria-label="紧凑托盘浮窗交互稿">
+    <span class="cog-desktop-label">桌面环境预览 · 浮窗高度约 216 px</span>
+    <div class="cog-flyout">
+      <div class="cog-toolbar">
+        <div class="cog-brand">
+          <strong>LumaDeck</strong>
+          <span>1 台可调节</span>
+        </div>
+        <div class="cog-toolbar-actions">
+          <button class="cog-icon-button" type="button" title="设置" aria-label="设置">&#xE713;</button>
+          <button class="cog-icon-button" type="button" title="关闭" aria-label="关闭">&#xE8BB;</button>
+        </div>
+      </div>
+
+      <div class="cog-monitor">
+        <div class="cog-monitor-head">
+          <div class="cog-monitor-copy">
+            <strong>Generic PnP Monitor</strong>
+            <span>外接显示器 · DDC/CI</span>
+          </div>
+          <label class="cog-value-group">
+            <input class="cog-value" id="cogValue" value="72" inputmode="numeric" aria-label="亮度数值">
+            <span class="cog-percent">%</span>
+          </label>
+        </div>
+
+        <div class="cog-control-row">
+          <button class="cog-step" id="cogMinus" type="button" title="降低 1" aria-label="亮度降低 1">−</button>
+          <input class="cog-range" id="cogRange" type="range" min="0" max="100" value="72" aria-label="亮度">
+          <button class="cog-step" id="cogPlus" type="button" title="提高 1" aria-label="亮度提高 1">+</button>
+        </div>
+
+        <div class="cog-bottom-row">
+          <div class="cog-segment" id="cogSegment" aria-label="快捷亮度">
+            <button type="button" data-value="25">25</button>
+            <button type="button" data-value="50">50</button>
+            <button type="button" data-value="75">75</button>
+            <button type="button" data-value="100">100</button>
+          </div>
+          <span class="cog-inline-state" id="cogState">已同步</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cog-window-grid">
+    <section class="cog-window" aria-label="紧凑完整面板">
+      <div class="cog-titlebar">
+        <span>LumaDeck</span>
+        <span class="cog-caption"><span>&#xE921;</span><span>&#xE922;</span><span>&#xE8BB;</span></span>
+      </div>
+      <div class="cog-window-body">
+        <div class="cog-page-head">
+          <div><h3>显示器</h3><p>亮度与显示控制</p></div>
+          <span class="cog-count">1 / 1 可调节</span>
+        </div>
+        <div class="cog-device-row">
+          <div class="cog-monitor-copy"><strong>Generic PnP Monitor</strong><span>外接显示器 · DDC/CI</span></div>
+          <div class="cog-device-control">
+            <div class="cog-control-row">
+              <button class="cog-step" type="button">−</button>
+              <input class="cog-range" type="range" min="0" max="100" value="72" aria-label="面板亮度">
+              <button class="cog-step" type="button">+</button>
+              <span class="cog-panel-value">72%</span>
+            </div>
+            <button class="cog-more" type="button"><span>⌄</span>更多控制</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cog-window" aria-label="紧凑设置页">
+      <div class="cog-titlebar">
+        <span>LumaDeck 设置</span>
+        <span class="cog-caption"><span>&#xE921;</span><span>&#xE922;</span><span>&#xE8BB;</span></span>
+      </div>
+      <div class="cog-window-body">
+        <div class="cog-settings-head"><h3>设置</h3><p>行为、刷新与快捷亮度</p></div>
+        <div class="cog-setting-group">
+          <div class="cog-setting-row">
+            <div class="cog-setting-copy"><strong>启动时显示快速控制</strong><span>托盘启动后直接打开浮窗</span></div>
+            <span class="cog-toggle" aria-label="已开启"></span>
+          </div>
+          <div class="cog-setting-row">
+            <div class="cog-setting-copy"><strong>显示器刷新间隔</strong><span>后台重新读取设备状态</span></div>
+            <button class="cog-select" type="button">4 秒⌄</button>
+          </div>
+          <div class="cog-setting-row">
+            <div class="cog-setting-copy"><strong>快捷亮度</strong><span>0–100，可直接输入</span></div>
+            <div class="cog-mini-inputs"><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+        </div>
+        <div class="cog-settings-footer">
+          <button class="cog-action" type="button">恢复默认</button>
+          <button class="cog-action primary" type="button">保存</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="cog-principles">
+    <div class="cog-principle"><strong>少一层容器</strong><span>设置与设备使用分隔线分组，不再用多个浮动卡片。</span></div>
+    <div class="cog-principle"><strong>状态不占一行</strong><span>写入反馈缩成右侧短状态，完成后弱化。</span></div>
+    <div class="cog-principle"><strong>即时交互</strong><span>滑轨点击、拖动、数字输入和快捷值先本地同步，硬件写入异步追赶。</span></div>
+    <div class="cog-principle"><strong>短促动效</strong><span>悬停 83ms，浮窗进入 167ms，亮度变化不插值。</span></div>
+  </div>
+
+  <h3 class="cog-choice-title">这次的密度和视觉重量是否合适？</h3>
+  <p class="subtitle">选择最接近你的判断；确认后我会把这套结构细化为完整动效与主题规范。</p>
+  <div class="options">
+    <div class="option" data-choice="compact-approved" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content"><h3>这次合适</h3><p>保留紧凑结构，继续细化动效、图标和明暗主题。</p></div>
+    </div>
+    <div class="option" data-choice="compact-more" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content"><h3>还要更紧凑</h3><p>进一步减少说明文字与垂直空间，优先一步完成操作。</p></div>
+    </div>
+    <div class="option" data-choice="compact-too-plain" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content"><h3>太素，需要亮点</h3><p>结构保留，但需要更明确的品牌辨识和光学反馈。</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const range = document.getElementById("cogRange");
+    const value = document.getElementById("cogValue");
+    const state = document.getElementById("cogState");
+    const presets = Array.from(document.querySelectorAll("#cogSegment button"));
+    let stateTimer = 0;
+
+    function update(next) {
+      const parsed = Number.parseInt(next, 10);
+      const brightness = Math.max(0, Math.min(100, Number.isFinite(parsed) ? parsed : 0));
+      range.value = String(brightness);
+      value.value = String(brightness);
+      range.style.setProperty("--cog-progress", brightness + "%");
+      presets.forEach(button => button.classList.toggle("is-active", Number(button.dataset.value) === brightness));
+      state.textContent = "写入中";
+      state.classList.add("is-writing");
+      window.clearTimeout(stateTimer);
+      stateTimer = window.setTimeout(() => {
+        state.textContent = "已同步";
+        state.classList.remove("is-writing");
+      }, 240);
+    }
+
+    range.addEventListener("input", event => update(event.target.value));
+    value.addEventListener("change", event => update(event.target.value));
+    document.getElementById("cogMinus").addEventListener("click", () => update(Number(range.value) - 1));
+    document.getElementById("cogPlus").addEventListener("click", () => update(Number(range.value) + 1));
+    presets.forEach(button => button.addEventListener("click", () => update(button.dataset.value)));
+    update(72);
+  })();
+</script>

@@ -1,0 +1,11 @@
+*.exe
+*.check.exe
+*.log
+lumadeck-diagnostics.json
+build-error.log
+build-checks/
+artifacts/
+runtime/
+bin/
+obj/
+.vs/
