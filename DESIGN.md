@@ -19,6 +19,8 @@ colors:
   dark-muted: "#B8C0C5"
   dark-subtle: "#7E878D"
   error: "#C42B1C"
+  light-error-text: "#C42B1C"
+  dark-error-text: "#FF99A4"
 typography:
   display:
     fontFamily: "Segoe UI Variable Text, Microsoft YaHei UI, HarmonyOS Sans SC, MiSans, Segoe UI, sans-serif"
@@ -134,7 +136,8 @@ The palette is a restrained Windows neutral system with one dynamic accent. The 
 - **Primary Ink** (`light-ink`, `dark-ink`): titles, values, and actionable labels.
 - **Supporting Ink** (`light-muted`, `dark-muted`): metadata and helper text that still requires normal readability.
 - **Subtle Ink** (`light-subtle`, `dark-subtle`): disabled or tertiary metadata only, never explanatory body copy.
-- **Direct Error Red** (`error`): hardware write failures and destructive close-hover behavior. Pair it with text or an icon; color alone is forbidden.
+- **Direct Error Red** (`error`): destructive close-hover fill, unchanged at #C42B1C.
+- **Error Ink** (`light-error-text`, `dark-error-text`): theme-specific failure text, danger command labels, and their error borders via `ErrorBrush()`. High contrast uses system window text. Pair errors with text or an icon; color alone is forbidden.
 
 ### Named Rules
 
@@ -248,3 +251,16 @@ Each adjustable display receives one stable row: friendly monitor identity and u
 - **Don't** expose legacy brightness-profile data, duplicate tray commands, or diagnostic logs as primary navigation.
 - **Don't** rebuild monitor controls during active adjustment or allow multiple hardware commands to compete for the same display.
 - **Don't** communicate success, failure, or availability through color alone.
+
+## Shared Template And Spacing Exceptions
+
+Shared button chrome binds `Control.Padding` once on its Border. Auto-width callers therefore include their requested padding in measurement; fixed widths remain owned by callers.
+
+These skeleton-only gaps preserve existing live-control alignment; they do not extend the general 4/8/12/16/20/24 spacing scale:
+
+| Code token | DIP | Purpose |
+|---|---:|---|
+| SkeletonCompactTrackInset | 10 | Separate compact skeleton track from step buttons on both sides. |
+| SkeletonControlsTopGap | 14 | Align the display skeleton control row below identity metadata. |
+| SkeletonValueUnitGap | 3 | Optical separation between skeleton numeric value and unit. |
+| SkeletonDisclosureTopGap | 10 | Separate the skeleton disclosure row from presets. |

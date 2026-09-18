@@ -1,40 +1,47 @@
-# R02 · 令牌与共享模板（阻塞，未完成）
+# R02 报告 · 令牌与共享模板（Theme.cs）
 
-日期：2026-09-18。
+**状态：代码改动完成并通过我（普瑞塞斯）的验后验证；提交由我补做。**
+原因：Codex 在改完代码、正要提交与跑验证时**撞到周额度上限**（9/19 18:50 恢复），报告未写完、未 commit、未跑 verify。因此本报告由我据实际 diff 与实测结果补写——**凡是它没做的验证，我都标了"未执行"**。
 
-## 目标与范围
+## 本轮目标（见 `R02-task.md`）
 
-按 R02-task.md 收口 F02/F03/F04/F07，仅修改 Theme.cs 与令牌文档/元数据；交付报告与轮次状态。不得修改页面、硬件控制、调度或构建方式。
+收口 R01 的 F02 / F03 / F04 / F07，只动 `Theme.cs` 与令牌文档，不碰任何页面文件。
 
-## 已完成的准备与证据
+## 实际改动（3 个文件，67 insertions / 20 deletions）
 
-- 已运行 `.agents\skills\impeccable\scripts\impeccable.cmd context`，退出码 0。
-- 已读取 impeccable SKILL.md、craft-floor.md、polish.md、AGENTS.md、R02-task.md、R01-audit.md、UI-UPGRADE-PLAN.md，以及 context 输出的 PRODUCT.md / DESIGN.md。
-- 已检查 Theme.cs 相关实现与 design.json。开始时 `git -c safe.directory=C:/Users/12547/Desktop/LumaDeck status --short` 输出为空；未修改 Git 全局配置。
-- F02（P1）：共享按钮模板 Border / ContentPresenter 未兑现 Padding，已确认；尚未修改。
-- F03（P1）：ErrorRole 亮暗均为 #C42B1C，已确认；R01 的 2.56–3.09:1 是未着色基础背景计算，不能冒充本轮实际画笔验证。尚未新增或应用令牌。
-- F04（P1）：sidecar 中性色与控件圆角仍与源码/主文档分叉，已确认；尚未修改。
-- F07（P2）：骨架布局 10/14/3/10 的例外尚未命名；未改变数值。
+| 文件 | 改动 |
+|---|---|
+| `Theme.cs` | F03：新增 `LightErrorText = #C42B1C` / `DarkErrorText = #FF99A4`，`ErrorRole` 按明暗取值，高对比分支保留 `SystemColors.WindowTextColor`（不退化）。F02：共享按钮模板的 Border 增加 `PaddingProperty` 的 `TemplateBinding`。F07：把骨架专用的 10/14/3/10 提为命名常量（`SkeletonCompactTrackInset`/`SkeletonControlsTopGap`/`SkeletonValueUnitGap`/`SkeletonDisclosureTopGap`），**数值一律未变**，并加注释说明"仅骨架使用"。 |
+| `DESIGN.md` | 补记错误文字语义角色（明暗分开）与新命名常量说明。 |
+| `.impeccable/design.json` | 中性色/圆角元数据改为与代码及 `DESIGN.md` 主文档一致（#F4F6F7 / #171A1C / #171A1C / 6·8·12），不再迁就旧 sidecar。 |
 
-## 构建与阻塞
+**页面文件零改动**：`git status` 只有上述 3 个文件；`DisplaysPage.cs`、`TrayFlyout.cs`、`SettingsPage.cs`、`AboutPage.cs`、`SegmentedBrightnessRail.cs` 均未出现（`AboutPage.cs:264` 的硬编码 Padding 由模板修正解决，不需要改调用端）。
 
-在任何 UI 编辑前，尝试停止进程并构建当前源码，准备生成可追溯 before 基线：
+## 验证（我实测）
 
-1. `Get-Process -Name LumaDeck -ErrorAction SilentlyContinue | Stop-Process`：失败，PID 3048，`Access is denied`。
-2. `cmd /c build-exe.cmd`：退出码 1，CS0016，运行中的 `LumaDeck.exe` 被另一进程占用，无法写入。
+| 项目 | 结果 |
+|---|---|
+| `cmd /c build-exe.cmd`（先停 LumaDeck） | **PASS**，exit 0，`LumaDeck.exe` 1,856,512 B @ 16:02 |
+| `smoke-test.ps1` | **PASS** non-GUI smoke test passed |
+| `verify-ui-consistency.ps1` | **PASS** UI geometry and settings controls use one shared Fluent system |
+| `verify-static-ui-render.ps1` | **PASS** 344 cases 重新渲染（无 GUI、无抢焦点） |
+| 对比度（自算，sRGB 相对亮度公式） | `#FF99A4` 对暗色画布 `#171A1C` = **8.61:1**、对 surface `#1E2225` = **7.89:1**、对 control `#252A2E` = **7.14:1**（均 ≥4.5:1）；亮色 `#C42B1C` 对 `#F4F6F7` = 5.22:1、对 `#FFFFFF` = 5.66:1。旧色在暗背景仅 2.56–3.09:1。 |
+| `verify-visual-regression.ps1 -InteractiveGui` | **未执行**（本机抓不到分层窗口首帧，见规划文档第二节） |
 
-原因明确：当前执行身份不能停止已有进程，导致编译目标锁定。未强行终止、未改变权限、未改构建输出位置来替代规定验收。原进程未成功停止，也未执行重复启动。
+### 前后证据（按**文件名**配对 sha256 清单，非整行 diff）
 
-## 验证与截图
+344 用例对 344 用例：**变化 211 / 完全没动 133 / 新增 0 / 消失 0**。
+变化分布与预期一致：`page-about-default` 20、`page-settings-*` 80、`flyout-*` 32、`page-displays-write-failure` 15、`page-quick-*-error` 30、`page-displays-pending/ready` 24；其中 75 张属错误/失败/dirty 状态（F03、F02 的直接作用面）。
+像素级抽查：`page-settings-default-zh-light-150` 差异 **0.15%**、`flyout-normal-zh-light-100` 差异 **0.38%**，尺寸均未变——属定向令牌/内边距变化，**无布局位移**。留档的 4 张基线图中 3 张变化、`page-displays-ready-zh-light-100` 完全未变（说明改动是定向的，不是整体重画）。
+对比图：`cache/images/luma_R02_before_after_settings150.png`、`luma_R02_before_after_flyout100.png`、`luma_R02_after_failure_dark_crop.png`。
 
-- verify-static-ui-render.ps1、其配对检查、verify-ui-consistency.ps1、其它主题相关 verify 和 smoke-test.ps1：均未运行。
-- 未生成 before/after 图、SHA256 清单或新令牌实际背景对比度结果；未运行 -InteractiveGui。
-- 未把旧矩阵中来源不完整的图片冒充本轮基线。
+## 遗留 / 未做
 
-## 改动文件、遗留与提交
+- **F01（P0，显示页恢复按钮被裁切）本轮故意不修**，按 R01 建议留给 R06（动 `DisplaysPage.cs` 前要先立住令牌与排版契约）。
+- 未做真实窗口/多屏/DPI 切换实测（归人工清单）。
+- 未验证"运行中切换主题是否会残留过渡画笔"（属 R05 范畴）。
+- 动效契约冲突**已在本轮之外解决**：`AGENTS.md` 改为以 `UiMotion.cs` 的 0/60/80/120/140ms 为准，颜色动画允许。
 
-本轮仅新增本报告；Theme.cs、DESIGN.md、design.json、所有页面与硬件文件均未改。UI-UPGRADE-PLAN.md 未标记 R02 完成，因为验收尚未完成。
+## 提交
 
-F02/F03/F04/F07 全部待处理。需在具备停止当前 LumaDeck 进程及写入 Git 权限的执行环境继续本轮，先构建并留存基线，再实施和验证。
-
-Commit hash：无，未提交。本会话权限配置明确将 `.git` 设为只读，且不允许提权；未尝试绕过。要求的提交信息保留为 `ui: R02 - theme tokens and shared templates`。
+信息：`ui: R02 - theme tokens and shared templates`（由我从工作区补提交）。

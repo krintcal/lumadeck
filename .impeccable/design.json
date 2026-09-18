@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-07-14T00:18:15.7920910+08:00",
+  "generatedAt": "2026-09-18T15:59:39.3407722+08:00",
   "title": "Design System: LumaDeck",
   "extensions": {
     "colorMeta": {
@@ -13,20 +13,30 @@
       "light-canvas": {
         "role": "neutral",
         "displayName": "Quiet Canvas",
-        "canonical": "#F3F3F3",
-        "tonalRamp": ["#242424", "#424242", "#626262", "#858585", "#AAAAAA", "#CCCCCC", "#E4E4E4", "#F3F3F3"]
+        "canonical": "#F4F6F7",
+        "tonalRamp": ["#242424", "#424242", "#626262", "#858585", "#AAAAAA", "#CCCCCC", "#E4E4E4", "#F4F6F7"]
       },
       "light-ink": {
         "role": "neutral",
         "displayName": "Primary Ink",
-        "canonical": "#1A1A1A",
-        "tonalRamp": ["#1A1A1A", "#303030", "#505050", "#737373", "#999999", "#BDBDBD", "#DEDEDE", "#F5F5F5"]
+        "canonical": "#171A1C",
+        "tonalRamp": ["#171A1C", "#303030", "#505050", "#737373", "#999999", "#BDBDBD", "#DEDEDE", "#F5F5F5"]
       },
       "dark-canvas": {
         "role": "neutral",
         "displayName": "Night Canvas",
-        "canonical": "#202020",
-        "tonalRamp": ["#181818", "#202020", "#353535", "#555555", "#777777", "#A0A0A0", "#CFCFCF", "#F2F2F2"]
+        "canonical": "#171A1C",
+        "tonalRamp": ["#181818", "#171A1C", "#353535", "#555555", "#777777", "#A0A0A0", "#CFCFCF", "#F2F2F2"]
+      },
+      "light-error-text": {
+        "role": "semantic",
+        "displayName": "Light Error Ink",
+        "canonical": "#C42B1C"
+      },
+      "dark-error-text": {
+        "role": "semantic",
+        "displayName": "Dark Error Ink",
+        "canonical": "#FF99A4"
       },
       "error": {
         "role": "tertiary",
@@ -47,10 +57,20 @@
       { "name": "desktop-flyout-dark", "value": "0 4px 22px rgba(0,0,0,0.28)", "purpose": "Outer tray flyout on dark desktop content only." }
     ],
     "motion": [
-      { "name": "state-fast", "value": "130ms ease-out", "purpose": "Flyout appearance and direct control feedback." },
-      { "name": "state-standard", "value": "180ms ease-out", "purpose": "Hover, focus, and disclosure state changes." },
+      { "name": "continuous-input", "value": "0ms", "purpose": "Immediate brightness input." },
+      { "name": "press", "value": "60ms ease-out", "purpose": "Press feedback." },
+      { "name": "hover", "value": "80ms ease-out", "purpose": "Hover fill." },
+      { "name": "state-flyout", "value": "120ms ease-out", "purpose": "Status and flyout transition." },
+      { "name": "page", "value": "140ms ease-out", "purpose": "Page transition." },
       { "name": "reduced-motion", "value": "0ms", "purpose": "Instant state changes when Windows reduced animation is enabled." }
     ],
+    "rounded": { "control": "6px", "container": "8px", "window": "12px", "compact-indicator": "4px", "pill": "999px" },
+    "spacingExceptions": {
+      "SkeletonCompactTrackInset": { "value": "10px", "purpose": "Compact skeleton track separation from step buttons." },
+      "SkeletonControlsTopGap": { "value": "14px", "purpose": "Display skeleton controls below identity metadata." },
+      "SkeletonValueUnitGap": { "value": "3px", "purpose": "Optical numeric value and unit separation." },
+      "SkeletonDisclosureTopGap": { "value": "10px", "purpose": "Skeleton disclosure separation from presets." }
+    },
     "breakpoints": []
   },
   "components": [
@@ -60,7 +80,7 @@
       "refersTo": "button-primary",
       "description": "Preview of the WPF primary action; source implementation remains native WPF.",
       "html": "<button class=\"ds-btn-primary\">Save settings</button>",
-      "css": ".ds-btn-primary{height:34px;padding:0 16px;border:1px solid #0067C0;border-radius:8px;background:#0067C0;color:#fff;font:500 12px 'Segoe UI',sans-serif}.ds-btn-primary:hover{background:#005A9E}.ds-btn-primary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-primary:active{opacity:.78}"
+      "css": ".ds-btn-primary{height:34px;padding:0 16px;border:1px solid #0067C0;border-radius:6px;background:#0067C0;color:#fff;font:500 12px 'Segoe UI',sans-serif}.ds-btn-primary:hover{background:#005A9E}.ds-btn-primary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-primary:active{opacity:.78}"
     },
     {
       "name": "Secondary Button",
@@ -68,7 +88,7 @@
       "refersTo": "button-secondary",
       "description": "Neutral command with a hairline boundary.",
       "html": "<button class=\"ds-btn-secondary\">Refresh</button>",
-      "css": ".ds-btn-secondary{height:34px;padding:0 14px;border:1px solid #E5E5E5;border-radius:8px;background:#fff;color:#1A1A1A;font:500 12px 'Segoe UI',sans-serif}.ds-btn-secondary:hover{background:#F1F1F1}.ds-btn-secondary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-secondary:active{opacity:.78}"
+      "css": ".ds-btn-secondary{height:34px;padding:0 14px;border:1px solid #DDE2E5;border-radius:6px;background:#fff;color:#171A1C;font:500 12px 'Segoe UI',sans-serif}.ds-btn-secondary:hover{background:#EEF2F4}.ds-btn-secondary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-secondary:active{opacity:.78}"
     },
     {
       "name": "Numeric Input",
@@ -76,7 +96,7 @@
       "refersTo": "input-numeric",
       "description": "Direct brightness value entry synchronized with the slider.",
       "html": "<input class=\"ds-input-numeric\" value=\"72\" aria-label=\"Brightness percentage\">",
-      "css": ".ds-input-numeric{box-sizing:border-box;width:54px;height:28px;border:1px solid #E5E5E5;border-radius:8px;background:#fff;color:#1A1A1A;text-align:center;font:500 12px 'Segoe UI',sans-serif}.ds-input-numeric:hover{border-color:#B8B8B8}.ds-input-numeric:focus-visible{outline:2px solid #0067C0;outline-offset:1px}.ds-input-numeric:invalid{border-color:#C42B1C}"
+      "css": ".ds-input-numeric{box-sizing:border-box;width:54px;height:28px;border:1px solid #DDE2E5;border-radius:6px;background:#fff;color:#171A1C;text-align:center;font:500 12px 'Segoe UI',sans-serif}.ds-input-numeric:hover{border-color:#B8B8B8}.ds-input-numeric:focus-visible{outline:2px solid #0067C0;outline-offset:1px}.ds-input-numeric:invalid{border-color:#C42B1C}"
     },
     {
       "name": "Monitor Control Row",
@@ -84,14 +104,14 @@
       "refersTo": "monitor-row",
       "description": "One stable brightness control surface per adjustable display.",
       "html": "<section class=\"ds-monitor-row\"><div><strong>Generic PnP Monitor</strong><span>External display · DDC/CI</span></div><div class=\"ds-monitor-controls\"><button aria-label=\"Decrease brightness\">−</button><input type=\"range\" value=\"72\"><output>72%</output><button aria-label=\"Increase brightness\">+</button></div></section>",
-      "css": ".ds-monitor-row{width:340px;padding:12px;border:1px solid #E5E5E5;border-radius:8px;background:#fff;color:#1A1A1A;font:400 12px 'Segoe UI',sans-serif}.ds-monitor-row strong,.ds-monitor-row span{display:block}.ds-monitor-row strong{font-size:13px;font-weight:600}.ds-monitor-row span{margin-top:4px;color:#5C5C5C}.ds-monitor-controls{display:grid;grid-template-columns:30px 1fr 46px 30px;gap:8px;align-items:center;margin-top:12px}.ds-monitor-controls button{width:30px;height:30px;border:1px solid #E5E5E5;border-radius:8px;background:#FAFAFA}.ds-monitor-controls input{accent-color:#0067C0}.ds-monitor-controls output{text-align:center;font-weight:500}.ds-monitor-controls button:focus-visible,.ds-monitor-controls input:focus-visible{outline:2px solid #0067C0;outline-offset:2px}"
+      "css": ".ds-monitor-row{width:340px;padding:12px;border:1px solid #DDE2E5;border-radius:8px;background:#fff;color:#171A1C;font:400 12px 'Segoe UI',sans-serif}.ds-monitor-row strong,.ds-monitor-row span{display:block}.ds-monitor-row strong{font-size:13px;font-weight:600}.ds-monitor-row span{margin-top:4px;color:#50575D}.ds-monitor-controls{display:grid;grid-template-columns:30px 1fr 46px 30px;gap:8px;align-items:center;margin-top:12px}.ds-monitor-controls button{width:30px;height:30px;border:1px solid #DDE2E5;border-radius:6px;background:#FAFBFC}.ds-monitor-controls input{accent-color:#0067C0}.ds-monitor-controls output{text-align:center;font-weight:500}.ds-monitor-controls button:focus-visible,.ds-monitor-controls input:focus-visible{outline:2px solid #0067C0;outline-offset:2px}"
     },
     {
       "name": "Status Chip",
       "kind": "chip",
       "description": "Read-only capability status; never used as an action.",
       "html": "<span class=\"ds-status-chip\">Controllable</span>",
-      "css": ".ds-status-chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border:1px solid #E5E5E5;border-radius:999px;background:#FAFAFA;color:#5C5C5C;font:500 11px 'Segoe UI',sans-serif}"
+      "css": ".ds-status-chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border:1px solid #DDE2E5;border-radius:999px;background:#FAFBFC;color:#50575D;font:500 11px 'Segoe UI',sans-serif}"
     }
   ],
   "narrative": {

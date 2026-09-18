@@ -189,6 +189,16 @@ namespace LumaDeckApp
         private static readonly Color LightScroll = Color.FromArgb(72, 0, 0, 0);
         private static readonly Color LightHeaderBase = Color.FromRgb(248, 250, 251);
 
+        // Text roles are separate from the destructive close-hover fill.
+        private static readonly Color LightErrorText = Color.FromRgb(196, 43, 28);
+        private static readonly Color DarkErrorText = Color.FromRgb(255, 153, 164);
+
+        // Skeleton-only optical gaps preserve the geometry of the live controls.
+        private const double SkeletonCompactTrackInset = 10;
+        private const double SkeletonControlsTopGap = 14;
+        private const double SkeletonValueUnitGap = 3;
+        private const double SkeletonDisclosureTopGap = 10;
+
         private static Color DarkBg { get { return TintNeutral(DarkCanvasBase, 0.035); } }
         private static Color DarkSurface { get { return TintNeutral(DarkSurfaceBase, 0.03); } }
         private static Color DarkCard { get { return TintNeutral(DarkCardBase, 0.025); } }
@@ -356,7 +366,7 @@ namespace LumaDeckApp
             var track = SkeletonBlock(double.NaN, 4);
             track.HorizontalAlignment = HorizontalAlignment.Stretch;
             track.VerticalAlignment = VerticalAlignment.Center;
-            track.Margin = new Thickness(10, 0, 10, 0);
+            track.Margin = new Thickness(SkeletonCompactTrackInset, 0, SkeletonCompactTrackInset, 0);
             Grid.SetColumn(track, 1);
             controls.Children.Add(track);
             var plus = SkeletonBlock(30, 30);
@@ -422,7 +432,7 @@ namespace LumaDeckApp
             var controls = new Grid
             {
                 Height = 30,
-                Margin = new Thickness(0, 14, 0, 0)
+                Margin = new Thickness(0, SkeletonControlsTopGap, 0, 0)
             };
             AddMonitorValueColumns(controls);
             var label = SkeletonBlock(54, 12);
@@ -450,7 +460,7 @@ namespace LumaDeckApp
             };
             valueGroup.Children.Add(SkeletonBlock(46, 28));
             var unit = SkeletonBlock(11, 12);
-            unit.Margin = new Thickness(3, 0, 0, 0);
+            unit.Margin = new Thickness(SkeletonValueUnitGap, 0, 0, 0);
             valueGroup.Children.Add(unit);
             Grid.SetColumn(valueGroup, 4);
             controls.Children.Add(valueGroup);
@@ -485,7 +495,7 @@ namespace LumaDeckApp
             var disclosure = new Grid
             {
                 Height = 32,
-                Margin = new Thickness(0, 10, 0, 0)
+                Margin = new Thickness(0, SkeletonDisclosureTopGap, 0, 0)
             };
             var disclosureBar = SkeletonBlock(96, 12);
             disclosureBar.HorizontalAlignment = HorizontalAlignment.Left;
@@ -722,7 +732,7 @@ namespace LumaDeckApp
                 : Muted;
             ErrorRole.Color = SystemParameters.HighContrast
                 ? SystemColors.WindowTextColor
-                : Color.FromRgb(196, 43, 28);
+                : (IsLight ? LightErrorText : DarkErrorText);
             CloseHoverRole.Color = EffectiveHighContrast
                 ? EffectiveHighlightColor
                 : Color.FromRgb(196, 43, 28);
@@ -1651,6 +1661,7 @@ namespace LumaDeckApp
             borderEl.SetValue(System.Windows.Controls.Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
             borderEl.SetValue(System.Windows.Controls.Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
             borderEl.SetValue(System.Windows.Controls.Border.CornerRadiusProperty, new CornerRadius(radius));
+            borderEl.SetValue(System.Windows.Controls.Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
 
             var content = new FrameworkElementFactory(typeof(ContentPresenter));
             content.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
