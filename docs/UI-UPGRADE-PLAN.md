@@ -1,0 +1,83 @@
+# LumaDeck · 前端优化与 UI 升级 施工规划
+
+> 规划人：普瑞塞斯（Hermes）｜执行：Codex（GPT-6 Astra / 轻度）｜批准：博士
+> 起始日期：2026-09-18｜仓库状态：`git init` 基线已提交（`a42a3b6`，271 个文件）
+
+## 一、目标与非目标
+
+**目标**
+1. **UI 升级美化**：在不改变产品性格（quiet / precise / reliable）的前提下提升视觉完成度——层级、留白、对齐、字号、色彩语义、控件一致性。
+2. **响应增强**：桌面软件语境的"响应"＝ DPI 缩放（100/125/150%）自适应、多显示器切换、窗口尺寸变化时布局不崩、输入即时反馈。
+3. **动效增加**：为状态转换（页面切换、弹窗进出、亮度拖动、保存/失败）加**有意图**的动效，并尊重系统"减少动画"。
+
+**非目标（这一轮不做）**
+- 不改硬件控制逻辑、不动 DDC/WMI 调用与节流；不做工具链升级（C#5/.NET4.0 保持不变）；不引入第三方 UI 库；不做功能新增。
+
+## 二、现状（已核实）
+
+- 纯代码 WPF（**零 XAML**），`csc.exe` 编译，C# 5 / .NET Framework 4.0 / x64。
+- 体量：`DisplaysPage.cs` 2929 行、`Theme.cs` 1925、`ProductShellWindow.cs` 1680、`TrayFlyout.cs` 1369、`UiMotion.cs` 508（UI 代码合计约 10k 行）。
+- 设计资产已存在：`PRODUCT.md`、`DESIGN.md`、`.impeccable/design.json`(v2)。
+- **`impeccable` 技能已装在仓库内**（`.agents/skills/impeccable/`，v3.9.1，上游 pbakaus/impeccable）；本项目 Platform 标为 `windows`（native），register 为 `product`。
+- 验收资产：约 50 个 `verify-*.ps1`；视觉回归用 `verify-visual-regression.ps1`（产物 `runtime/diagnostics/visual-*.png`），静态矩阵用 `verify-static-ui-render.ps1`。
+- 上游库现状：impeccable 官方已到 **4.0**（本仓库为 3.9.1）。**不擅自升级**——升级会改变命令行为，作为独立决策项留给博士（见"待定"）。
+
+## 三、分工与协议
+
+| 角色 | 负责 |
+|---|---|
+| 普瑞塞斯 | 前期规划、每轮任务书、跑构建与 verify、截图对比、审 `git diff`、回归判定、写轮次报告、必要时回滚 |
+| Codex | 按任务书改代码（Astra / 轻度）、自查、给出证据与遗留 |
+| 博士 | 拍方向（视觉口味）、看截图验收、决定是否继续下一轮 |
+
+**每轮固定流程**
+1. 我出任务书（单一目标 + 明确不改什么 + 验收命令）。
+2. Codex 改 → `build-exe.cmd` → 相关 verify → 截图 → 写 `docs/ui-upgrade/rounds/Rxx-*.md` → commit。
+3. 我复跑构建与 verify、比对截图、审 diff；通过则进入下一轮，不通过则 `git revert` 该 commit 并记录原因。
+
+## 四、轮次表（每轮一个 commit，可独立回滚）
+
+| 轮 | 命令（impeccable） | 范围 | 验收要点 |
+|---|---|---|---|
+| R01 | `audit.native` | 只读评估：托盘弹窗 / 外壳三页 / 控件 | 产出 P0-P2 问题清单 + 现状截图（不改代码） |
+| R02 | `polish`（＋`extract`） | `Theme.cs` 令牌收敛 | 硬编码色值/间距归零；令牌与 `DESIGN.md`/`design.json` 一致；亮暗都过 |
+| R03 | `layout` | `TrayFlyout.cs` + `SegmentedBrightnessRail.cs` | 一屏内看清目标屏与数值；对齐/留白成体系；拖动不再跳动 |
+| R04 | `typeset` | 全局字号/字重阶梯 | 三档字号落地；长文本不截断；125%/150% DPI 不溢出不模糊 |
+| R05 | `animate` | `UiMotion.cs` 统一动效层 | 三档时长 + ease-out；尊重 `SystemParameters.ClientAreaAnimation`；拖动期间不掉帧 |
+| R06 | `optimize` ＋ `adapt.native` | 拖动/切换性能、DPI 与多屏适配 | 拖动时 UI 无卡顿（帧率证据）；窗口拉伸布局稳定 |
+| R07 | `polish`（终局） | 全表面收口 | 全量 verify 通过 + 截图墙 + 报告 |
+
+> 顺序理由：先诊断（R01）→ 再收敛基础（令牌）→ 形状（布局）→ 字（排版）→ 动（动效）→ 性能与适配 → 收口。每轮都建立在前一轮的稳定基线上。
+
+## 五、验收清单（每轮必查）
+
+**功能**
+- [ ] `cmd /c build-exe.cmd` 通过（先停 `LumaDeck.exe`，否则 CS0016）
+- [ ] 相关的 `verify-*.ps1` 全绿；`smoke-test.ps1` 通过
+- [ ] 手动关键路径：托盘弹窗开合、拖动调亮度、滚轮/数字输入、页面切换、亮暗主题切换、多屏识别
+
+**视觉**
+- [ ] `verify-visual-regression.ps1` 前后截图逐张对比（亮/暗各一套）
+- [ ] 125% 与 150% DPI 下无文字截断、无半像素模糊、无控件挤压（`UseLayoutRounding`/`SnapsToDevicePixels`）
+
+**性能**
+- [ ] 拖动亮度连续 5 秒不卡（任务管理器/性能面板给证据）
+- [ ] 冷启动时间不劣化（前后各测 3 次取中位）
+
+**红线**
+- [ ] 未引入 XAML / 第三方依赖 / 现代 C# 语法
+- [ ] 未改动硬件控制与节流语义（对 `MonitorCommandScheduler` 等文件应零 diff）
+
+## 六、风险
+
+- **C# 5 语法陷阱**：Astra 容易写出编不过的现代语法 → 每轮第一件事就是编译，任务书里写死。
+- **`DisplaysPage.cs` 2929 行**：改动面大、易回归 → 前几轮**避开**它，等布局与令牌稳定后再动。
+- **拖动静默依赖实时 DDC**：动效若占用 UI 线程会直接表现为"调亮度卡" → 动效只做合成属性，性能轮必须给帧率证据。
+- **web-only 功能误用**：`live` / `detect.mjs` 不适用于本项目。
+- **上游戏/全屏场景**：弹窗与动效在独占全屏下的行为需单独验证一次。
+
+## 七、待博士拍板
+
+1. **视觉口味**：更"克制原生"（Windows 11 快速设置那种）还是允许一处**记忆点**（比如亮度刻度/光信号的独特视觉语言）？
+2. **impeccable 升不升级**到 4.0（3.9.1 → 4.0 有命令行为差异；升级前我会先备份 `.agents/skills/impeccable/`）。
+3. **DPR 场景**：主要用 100% 还是 125%/150%？（决定 R04/R06 的验收侧重）
