@@ -9,3 +9,6 @@ runtime/
 bin/
 obj/
 .vs/
+
+# Codex CLI 会话状态
+.codex/
