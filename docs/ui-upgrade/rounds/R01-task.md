@@ -8,8 +8,8 @@ LumaDeck 是原生 Windows WPF 托盘工具（**纯代码 UI，零 XAML**，C# 5
 
 ## 必须先做的
 
-1. `node .agents/skills/impeccable/scripts/context.mjs`（读 PRODUCT.md / DESIGN.md 的既有约束）。
-2. 读 `.agents/skills/impeccable/reference/audit.native.md`（**native 变体**；本项目 Platform 是 `windows`）＋ `reference/product.md`（register: product）。
+1. `.agents\skills\impeccable\scripts\impeccable.cmd context`（v4.3.1，自带二进制、不需要 Node；读 PRODUCT.md / DESIGN.md 的既有约束）。
+2. 读 `.agents/skills/impeccable/reference/audit.native.md`（**native 变体**；本项目 Platform 是 `windows`）＋ `reference/routing.md`（命令路由）。本轮只诊断不编辑，**不需要**读 `craft-floor.md`。
 3. 读至少一个真实实现文件再下判断：`Theme.cs`、`ProductShellWindow.cs`、`TrayFlyout.cs`、`SegmentedBrightnessRail.cs`、`DisplaysPage.cs`（选读，别全读完）。
 4. 看现成的渲染证据，**不要自己启动 GUI**：
    - `runtime/diagnostics/static-matrix/`（236 张：zh/en × 亮/暗 × **100/125/150/200% DPI**）

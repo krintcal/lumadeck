@@ -24,11 +24,12 @@
 
 ## 设计流程（必须走）
 
-- 前端风格化统一使用**本仓库已装好的 `impeccable` 技能**（`.agents/skills/impeccable/`，v3.9.1，来自 github.com/pbakaus/impeccable）：
-  1. 先 `node .agents/skills/impeccable/scripts/context.mjs`（每会话一次）；
-  2. 再按命令读 `reference/<command>.md`（本项目的 native 变体：`audit.native.md`、`adapt.native.md`）；
-  3. `live` 与 `scripts/detect.mjs` 是 **web 专用**，本项目（Platform: windows）不要用；
-  4. 本项目的 register 是 **product**（设计服务于产品，不是营销页），读 `reference/product.md`。
+- 前端风格化统一使用**本仓库已装好的 `impeccable` 技能**（`.agents/skills/impeccable/`，**v4.3.1**，来自 github.com/pbakaus/impeccable）：
+  1. 每会话先跑一次 `scripts\impeccable.cmd context`（Windows；其余平台用 `scripts/impeccable context`）。它自带二进制、**不需要 Node**；命令统一是 `scripts\impeccable.cmd <verb>`。
+  2. 再读对应 playbook：显式子命令读 `reference/<command>.md`（本项目 native 变体：`audit.native.md`、`adapt.native.md`）；新表面/换视觉世界读 `reference/new-work.md`；命令路由见 `reference/routing.md`。
+  3. **任何 UI 编辑前**必须读 `reference/craft-floor.md`（质量底线＋绝对禁令＋检测器抓不到的反模式）；纯规划轮不用读。
+  4. `live` 相关（`live-setup.md`、浏览器注入）是 **web 专用**，本项目 Platform 是 `windows`，不要用。
+  5. 本项目的 register 是 **product**（设计服务于产品，不是营销页）。`PRODUCT.md` 的 `Platform: windows` 是对技能平台词汇的**有意扩展**，任何升级都不得丢失它。
 - 每轮先给**证据**（截图 / 度量 / 问题清单，按 P0/P1/P2 分级），再改；改完给**前后对照**。
 - 动效原则：意图明确、只用 opacity/translate/scale/blur 类可合成属性、时长 150/250/400ms 三档、缓动 ease-out 家族（不用回弹/弹性）、必须尊重系统"减少动画"设置（WPF 下读 `SystemParameters.ClientAreaAnimation` / `MenuAnimation`）。
 
