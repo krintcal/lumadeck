@@ -15,7 +15,7 @@
 ## 硬约束（违反即回滚该轮）
 
 1. **保持 C# 5 / .NET 4.0 语法**：不要用字符串插值 `$"..."`、`nameof`、表达式体成员 `=>`、`out var`、模式匹配、元组、局部函数、`??=`。写之前想一下能不能编过，写完必须编一次。
-2. **不引入 XAML**、**不引入任何第三方依赖/NuGet**、**不更换构建方式**（不许改造成 SDK-style 工程或引入 MSBuild 项目文件作为构建入口）。
+2. **不新增 XAML 文件或资源字典**——`Theme.cs` 里既有的 `XamlReader.Parse` 字符串模板机制**沿用不改**（"零 XAML"指没有 .xaml 文件，不是禁用这套模板）。不引入任何第三方依赖/NuGet、不更换构建方式（不许改造成 SDK-style 工程）。
 3. **不动硬件控制语义**：`MonitorServices` / `MonitorCommandScheduler` / `MonitorDiscoveryCoordinator` / `MccsCapabilitiesParser` / `MonitorSnapshotService` 的对外行为、节流与超时策略保持不变；UI 改造不得改变 DDC 调用时机与重试策略。
 4. **一轮只做一个表面**（一个文件或一组强相关文件）。**一轮一个 commit**，信息格式 `ui: <范围> - <做了什么>`。做不完就停下报告，不要跨轮蔓延。
 5. **每轮必须**：`cmd /c build-exe.cmd` 通过 + 跑通与本轮相关的 `verify-*.ps1` + 产出前后对比截图（同一窗口尺寸、亮/暗各一）。任何一项缺失都算未完成。
