@@ -31,7 +31,9 @@
   4. `live` 相关（`live-setup.md`、浏览器注入）是 **web 专用**，本项目 Platform 是 `windows`，不要用。
   5. 本项目的 register 是 **product**（设计服务于产品，不是营销页）。`PRODUCT.md` 的 `Platform: windows` 是对技能平台词汇的**有意扩展**，任何升级都不得丢失它。
 - 每轮先给**证据**（截图 / 度量 / 问题清单，按 P0/P1/P2 分级），再改；改完给**前后对照**。
-- 动效原则：意图明确、只用 opacity/translate/scale/blur 类可合成属性、时长 150/250/400ms 三档、缓动 ease-out 家族（不用回弹/弹性）、必须尊重系统"减少动画"设置（WPF 下读 `SystemParameters.ClientAreaAnimation` / `MenuAnimation`）。
+- 动效契约**以项目现有实现为准，不要另立一套**：时长 = `UiMotion.cs` 的 `MotionPolicy`（连续输入 0 / 按压 60 / 悬停 80 / 状态与弹窗 120 / 页面 140ms；成功停留 1200ms 是展示时长，别当转场档位用）。缓动走 ease-out 家族（QuinticEase/EaseOut），不用回弹/弹性。
+- **禁止动画化布局属性**（Width/Height/Margin/Padding/位置重排）；`opacity`/`translate`/`scale`/颜色与背景/阴影与模糊都允许——悬停用 `ColorAnimation` 是既有做法，保留。
+- 必须尊重"减少动画"：`SystemParameters.ClientAreaAnimation`、`MenuAnimation`、高对比三者都要看；禁用时直接落到终态（现有实现已如此，别退化）。
 
 ## 交付物（每轮都写）
 
