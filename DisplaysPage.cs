@@ -2260,8 +2260,8 @@ namespace LumaDeckApp
                     errorText, AutomationLiveSetting.Off);
                 recoveryPanel = new StackPanel
                 {
-                    Orientation = Orientation.Horizontal,
-                    Margin = new Thickness(74, 6, 0, 0),
+                    Orientation = Orientation.Vertical,
+                    Margin = new Thickness(0, 6, 0, 0),
                     Visibility = Visibility.Collapsed
                 };
                 Grid.SetRow(recoveryPanel, 1);
@@ -2284,8 +2284,8 @@ namespace LumaDeckApp
                         restoreButton, restoreLabel);
                     AutomationProperties.SetHelpText(
                         restoreButton, restoreLabel);
-                    retryButton.Margin = new Thickness(10, 0, 0, 0);
-                    restoreButton.Margin = new Thickness(6, 0, 0, 0);
+                    retryButton.Margin = new Thickness(0, 6, 6, 0);
+                    restoreButton.Margin = new Thickness(0, 6, 0, 0);
                     retryButton.Visibility = Visibility.Collapsed;
                     restoreButton.Visibility = Visibility.Collapsed;
                     retryButton.FocusVisualStyle =
@@ -2294,10 +2294,13 @@ namespace LumaDeckApp
                         Theme.BuildFocusVisualStyle();
                     KeyboardNavigation.SetTabIndex(retryButton, 6);
                     KeyboardNavigation.SetTabIndex(restoreButton, 7);
-                    recoveryPanel.Children.Add(retryButton);
-                    recoveryPanel.Children.Add(restoreButton);
+                    var recoveryActions = new WrapPanel();
+                    recoveryActions.Children.Add(retryButton);
+                    recoveryActions.Children.Add(restoreButton);
+                    recoveryPanel.Children.Add(recoveryActions);
                 }
-                Grid.SetColumnSpan(recoveryPanel, 5);
+                Grid.SetColumn(recoveryPanel, 1);
+                Grid.SetColumnSpan(recoveryPanel, 4);
                 Element.Children.Add(recoveryPanel);
                 opticalSignal = new OpticalSignal(
                     valueInput,

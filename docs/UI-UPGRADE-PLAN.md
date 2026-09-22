@@ -44,7 +44,7 @@
 | R03 | `layout` | `TrayFlyout.cs` + `SegmentedBrightnessRail.cs` | 一屏内看清目标屏与数值；对齐/留白成体系；拖动不再跳动 |
 | R04（完成） | `typeset` | Theme.cs 排版角色契约及文档 | 六个角色；344例前后变化0；中英文亮暗125%/150%共16张图检查通过，详见 `ui-upgrade/rounds/R04-report.md` |
 | R05 | `animate` | `UiMotion.cs` 统一动效层 | 三档时长 + ease-out；尊重 `SystemParameters.ClientAreaAnimation`；拖动期间不掉帧 |
-| R06 | `optimize` ＋ `adapt.native` | 拖动/切换性能、DPI 与多屏适配 | 拖动时 UI 无卡顿（帧率证据）；窗口拉伸布局稳定 |
+| R06（完成） | `adapt.native` | DisplaysPage.cs 写入失败恢复区（P0 F01） | 恢复按钮完整；344例仅16张失败态变化、328张不变；20对含700×460紧凑壳证据，构建/一致性/可访问性/冒烟通过；详见 `ui-upgrade/rounds/R06-report.md` |
 | R07 | `polish`（终局） | 全表面收口 | 全量 verify 通过 + 截图墙 + 报告 |
 
 > 顺序理由：先诊断（R01）→ 再收敛基础（令牌）→ 形状（布局）→ 字（排版）→ 动（动效）→ 性能与适配 → 收口。每轮都建立在前一轮的稳定基线上。
