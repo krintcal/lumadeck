@@ -41,7 +41,7 @@
 |---|---|---|---|
 | R01 | `audit.native` | 只读评估：托盘弹窗 / 外壳三页 / 控件 | 产出 P0-P2 问题清单 + 现状截图（不改代码） |
 | R02 | `polish`（＋`extract`） | `Theme.cs` 令牌收敛 | 硬编码色值/间距归零；令牌与 `DESIGN.md`/`design.json` 一致；亮暗都过 |
-| R03 | `layout` | `TrayFlyout.cs` + `SegmentedBrightnessRail.cs` | 一屏内看清目标屏与数值；对齐/留白成体系；拖动不再跳动 |
+| R03（验收阻塞，未完成） | `layout` | `TrayFlyout.cs` + `SegmentedBrightnessRail.cs`，生产代码未改 | 布局审查未发现需调整的P0/P1；综合控件验证有两项既有R06断言冲突，未越界修改；详见 `ui-upgrade/rounds/R03-report.md` |
 | R04（完成） | `typeset` | Theme.cs 排版角色契约及文档 | 六个角色；344例前后变化0；中英文亮暗125%/150%共16张图检查通过，详见 `ui-upgrade/rounds/R04-report.md` |
 | R05 | `animate` | `UiMotion.cs` 统一动效层 | 三档时长 + ease-out；尊重 `SystemParameters.ClientAreaAnimation`；拖动期间不掉帧 |
 | R06（完成） | `adapt.native` | DisplaysPage.cs 写入失败恢复区（P0 F01） | 恢复按钮完整；344例仅16张失败态变化、328张不变；20对含700×460紧凑壳证据，构建/一致性/可访问性/冒烟通过；详见 `ui-upgrade/rounds/R06-report.md` |
