@@ -353,7 +353,7 @@ if ($theme -notmatch '(?s)SetInputErrorState\s*\(\s*TextBox\s+input\s*,\s*bool\s
     $failures.Add('Shared numeric inputs must expose a real reusable error state instead of an unused validation trigger.')
 }
 
-if ($fullPanel -notmatch '(?s)recoveryPanel\s*=\s*new\s+StackPanel\s*\{.*?Visibility\s*=\s*Visibility\.Collapsed.*?\}\s*;\s*Grid\.SetRow\s*\(\s*recoveryPanel\s*,\s*1\s*\).*?recoveryPanel\.Children\.Add\s*\(\s*errorText\s*\).*?recoveryPanel\.Children\.Add\s*\(\s*retryButton\s*\).*?recoveryPanel\.Children\.Add\s*\(\s*restoreButton\s*\).*?Element\.Children\.Add\s*\(\s*recoveryPanel\s*\)' -or
+if ($fullPanel -notmatch '(?s)recoveryPanel\s*=\s*new\s+StackPanel\s*\{.*?Visibility\s*=\s*Visibility\.Collapsed.*?\}\s*;\s*Grid\.SetRow\s*\(\s*recoveryPanel\s*,\s*1\s*\).*?recoveryPanel\.Children\.Add\s*\(\s*errorText\s*\).*?(?:recoveryActions\.Children\.Add\s*\(\s*retryButton\s*\)\s*;\s*recoveryActions\.Children\.Add\s*\(\s*restoreButton\s*\)\s*;\s*recoveryPanel\.Children\.Add\s*\(\s*recoveryActions\s*\)|recoveryPanel\.Children\.Add\s*\(\s*retryButton\s*\)\s*;\s*recoveryPanel\.Children\.Add\s*\(\s*restoreButton\s*\)).*?Element\.Children\.Add\s*\(\s*recoveryPanel\s*\)' -or
     $fullPanel -notmatch '(?s)private\s+void\s+ShowBrightnessFailure\s*\(\s*\).*?brightnessState\.FailedValue.*?brightnessState\.ConfirmedValue.*?Localizer\.Format\s*\(\s*"brightness_write_failed_value"\s*,\s*failedValue\s*,\s*confirmedValue\s*\).*?retryButton\.Content\s*=\s*retryText.*?restoreButton\.Content\s*=\s*restoreText.*?AutomationProperties\.SetHelpText\s*\(\s*retryButton\s*,\s*message\s*\).*?AutomationProperties\.SetHelpText\s*\(\s*restoreButton\s*,\s*message\s*\).*?recoveryPanel\.Visibility\s*=\s*Visibility\.Visible.*?SetWriteState\s*\(\s*ControlWriteState\.Failed\s*,\s*null\s*,\s*message\s*\)' -or
     $fullPanel -notmatch '(?s)private\s+void\s+SetWriteState\s*\(\s*ControlWriteState\s+state\s*,\s*Exception\s+error\s*,\s*string\s+failureMessage\s*\).*?failureMessage.*?opticalSignal\.Set\s*\(\s*state\s*,\s*error\s*,\s*failureMessage\s*\)') {
     $failures.Add('Full-panel brightness failures must keep contextual inline output and accessible Retry/Restore recovery actions beside the affected control.')
@@ -527,8 +527,13 @@ if ($fullPanel -match 'MonitorService\.GetMonitors\s*\(\s*\)' -or $fullPanel -ma
     $failures.Add("The full panel must not enumerate displays on the UI thread.")
 }
 
-if ($fullPanel -match 'new\s+WrapPanel|new\s+LatestValueWriter|card\.BeginAnimation|DropShadowEffect|Theme\.CardShadow\s*\(') {
+if ($fullPanel -match 'new\s+LatestValueWriter|card\.BeginAnimation|DropShadowEffect|Theme\.CardShadow\s*\(') {
     $failures.Add("The full panel must use stable vertical rows without per-control writers, card shadows, or entrance animations.")
+}
+
+$wrapPanelCount = ([regex]::Matches($fullPanel, 'new\s+WrapPanel')).Count
+if ($wrapPanelCount -gt 1 -or ($wrapPanelCount -eq 1 -and $fullPanel -notmatch 'var\s+recoveryActions\s*=\s*new\s+WrapPanel\s*\(\s*\)')) {
+    $failures.Add("WrapPanel in the full panel is only allowed as the recovery-actions container; everything else stays stable vertical rows.")
 }
 
 if ($fullPanel -notmatch 'StackPanel\s+monitorListPanel' -or $fullPanel -notmatch 'Orientation\s*=\s*Orientation\.Vertical') {
