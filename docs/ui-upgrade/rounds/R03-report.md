@@ -92,3 +92,22 @@ TrayFlyoutRows.cs 的Local导航域顺序保持：身份0→数值1→轨道2→
 真实窗口材料、混合DPI、多屏、系统文字放大、Narrator及真实Tab/拖动均未执行。任务明确禁止的InteractiveGui未执行。旧综合验证冲突留后续独立范围处理，不在本轮修改。
 
 单一提交信息：`ui: R03 - tray flyout and brightness rail layout`。提交hash通过 `git log -1 --format=%H -- docs/ui-upgrade/rounds/R03-report.md` 精确解析本报告所属提交，实际hash在最终交付回复提供，避免提交内容自引用hash。
+
+## 复核与结案（普瑞塞斯 · 2026-09-22 23:45）
+
+**一、R03 的"验收阻塞"已解除。** 阻塞源是 `verify-product-controls.ps1` 的两条**过时断言**（R06 把恢复按钮放进 `recoveryPanel` 内的 `WrapPanel` 之后失效）：① 要求两个按钮**直接**挂在 `recoveryPanel`；② 一律禁止显示页出现 `new WrapPanel`（原意是禁卡片阴影/入场动画/私有 writer）。我把两条断言改为**表达原意且兼容新结构**（按钮可直接或经动作容器加入；`WrapPanel` 仅允许作为恢复动作容器，且不得多于一处），提交 `d19d63b`。修后 `verify-product-controls.ps1` **PASS（exit 0）**，并复跑弹窗/轨道相关五项全 PASS：`verify-flyout-surface`、`verify-tray-behavior`、`verify-tray-command-routing`、`verify-tray-toggle-lifecycle`、`verify-brightness-control-state`。
+
+**二、R03 该产出的验收证据（由我补）：**
+
+| 复核项 | 结果 |
+|---|---|
+| `cmd /c build-exe.cmd` | PASS，exit 0，`LumaDeck.exe` 1,858,048 B |
+| `smoke-test.ps1` | PASS（非 GUI） |
+| `verify-ui-consistency.ps1` | PASS |
+| `verify-product-controls.ps1`（断言修复后） | **PASS**（修复前为 FAIL，见上） |
+| **像素零变化的可证性** | `git diff --stat c58a829..HEAD -- '*.cs' '*.xaml' '*.cmd' '*.ps1'` 只列出 `verify-product-controls.ps1` → **自 R06 起生产源码零 diff** → 应用二进制与 R06 验证基线一致 → 344 例渲染必然一致 ✓（不把"零 diff"当成实测；如实标注来源不同） |
+
+**三、未执行项（与本报告一致，归属人工）：** 真实窗口材料、混合 DPI/多屏、系统文字放大、Narrator、真实 Tab 遍历与拖动帧率；`-InteractiveGui` 按要求未跑。
+
+**四、轮次定性：** R03 是**审计轮**——托盘弹窗与亮度轨道未发现证据支撑的缺陷，生产代码零 diff（不为产出 diff 而改）。间距例外、键盘导航顺序、长名省略的既有设计已逐条记录在案。计划中的 `R03` 由此结案。
+
