@@ -46,11 +46,48 @@
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Page Title", "purpose": "Full-panel title only." },
-      "headline": { "displayName": "Monitor Name", "purpose": "Display identity and major state titles." },
-      "title": { "displayName": "Section Title", "purpose": "Compact groups and flyout headings." },
-      "body": { "displayName": "Supporting Copy", "purpose": "Status, explanation, and device metadata." },
-      "label": { "displayName": "Control Label", "purpose": "Buttons, values, and field captions." }
+      "display": {
+        "displayName": "PageTitle",
+        "fontSize": "22px",
+        "fontWeight": 600,
+        "purpose": "Full-panel page titles (Displays, Settings, About, QuickBrightness).",
+        "codeRole": "PageTitle"
+      },
+      "headline": {
+        "displayName": "BrightnessValue",
+        "fontSize": "18px",
+        "fontWeight": 600,
+        "purpose": "TrayFlyoutRows brightness input; no current page headline uses 18.",
+        "codeRole": "BrightnessValue"
+      },
+      "title": {
+        "displayName": "SectionTitleCompact",
+        "fontSize": "13px",
+        "fontWeight": 600,
+        "purpose": "Compact monitor identity and Theme.BuildSectionTitle.",
+        "codeRole": "SectionTitleCompact"
+      },
+      "label": {
+        "displayName": "ActionLabel",
+        "fontSize": "13px",
+        "fontWeight": 500,
+        "purpose": "Theme.Btn default action label; explicit caller overrides remain.",
+        "codeRole": "ActionLabel"
+      },
+      "body": {
+        "displayName": "Body",
+        "fontSize": "13px",
+        "fontWeight": 400,
+        "purpose": "Wrapping explanatory copy: Settings introduction and Theme.BuildHelperText.",
+        "codeRole": "Body"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "fontSize": "12px",
+        "fontWeight": 400,
+        "purpose": "Compact page context and inline status; role follows density, not punctuation.",
+        "codeRole": "Caption"
+      }
     },
     "shadows": [
       { "name": "desktop-flyout-light", "value": "0 4px 22px rgba(0,0,0,0.16)", "purpose": "Outer tray flyout on light desktop content only." },
@@ -80,7 +117,7 @@
       "refersTo": "button-primary",
       "description": "Preview of the WPF primary action; source implementation remains native WPF.",
       "html": "<button class=\"ds-btn-primary\">Save settings</button>",
-      "css": ".ds-btn-primary{height:34px;padding:0 16px;border:1px solid #0067C0;border-radius:6px;background:#0067C0;color:#fff;font:500 12px 'Segoe UI',sans-serif}.ds-btn-primary:hover{background:#005A9E}.ds-btn-primary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-primary:active{opacity:.78}"
+      "css": ".ds-btn-primary{height:34px;padding:0 16px;border:1px solid #0067C0;border-radius:6px;background:#0067C0;color:#fff;font:500 13px 'Segoe UI',sans-serif}.ds-btn-primary:hover{background:#005A9E}.ds-btn-primary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-primary:active{opacity:.78}"
     },
     {
       "name": "Secondary Button",
@@ -88,7 +125,7 @@
       "refersTo": "button-secondary",
       "description": "Neutral command with a hairline boundary.",
       "html": "<button class=\"ds-btn-secondary\">Refresh</button>",
-      "css": ".ds-btn-secondary{height:34px;padding:0 14px;border:1px solid #DDE2E5;border-radius:6px;background:#fff;color:#171A1C;font:500 12px 'Segoe UI',sans-serif}.ds-btn-secondary:hover{background:#EEF2F4}.ds-btn-secondary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-secondary:active{opacity:.78}"
+      "css": ".ds-btn-secondary{height:34px;padding:0 14px;border:1px solid #DDE2E5;border-radius:6px;background:#fff;color:#171A1C;font:500 13px 'Segoe UI',sans-serif}.ds-btn-secondary:hover{background:#EEF2F4}.ds-btn-secondary:focus-visible{outline:2px solid #0067C0;outline-offset:2px}.ds-btn-secondary:active{opacity:.78}"
     },
     {
       "name": "Numeric Input",
@@ -96,7 +133,7 @@
       "refersTo": "input-numeric",
       "description": "Direct brightness value entry synchronized with the slider.",
       "html": "<input class=\"ds-input-numeric\" value=\"72\" aria-label=\"Brightness percentage\">",
-      "css": ".ds-input-numeric{box-sizing:border-box;width:54px;height:28px;border:1px solid #DDE2E5;border-radius:6px;background:#fff;color:#171A1C;text-align:center;font:500 12px 'Segoe UI',sans-serif}.ds-input-numeric:hover{border-color:#B8B8B8}.ds-input-numeric:focus-visible{outline:2px solid #0067C0;outline-offset:1px}.ds-input-numeric:invalid{border-color:#C42B1C}"
+      "css": ".ds-input-numeric{box-sizing:border-box;width:54px;height:28px;border:1px solid #DDE2E5;border-radius:6px;background:#fff;color:#171A1C;text-align:center;font:600 12px 'Segoe UI',sans-serif}.ds-input-numeric:hover{border-color:#B8B8B8}.ds-input-numeric:focus-visible{outline:2px solid #0067C0;outline-offset:1px}.ds-input-numeric:invalid{border-color:#C42B1C}"
     },
     {
       "name": "Monitor Control Row",

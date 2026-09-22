@@ -42,7 +42,7 @@
 | R01 | `audit.native` | 只读评估：托盘弹窗 / 外壳三页 / 控件 | 产出 P0-P2 问题清单 + 现状截图（不改代码） |
 | R02 | `polish`（＋`extract`） | `Theme.cs` 令牌收敛 | 硬编码色值/间距归零；令牌与 `DESIGN.md`/`design.json` 一致；亮暗都过 |
 | R03 | `layout` | `TrayFlyout.cs` + `SegmentedBrightnessRail.cs` | 一屏内看清目标屏与数值；对齐/留白成体系；拖动不再跳动 |
-| R04 | `typeset` | 全局字号/字重阶梯 | 三档字号落地；长文本不截断；125%/150% DPI 不溢出不模糊 |
+| R04（完成） | `typeset` | Theme.cs 排版角色契约及文档 | 六个角色；344例前后变化0；中英文亮暗125%/150%共16张图检查通过，详见 `ui-upgrade/rounds/R04-report.md` |
 | R05 | `animate` | `UiMotion.cs` 统一动效层 | 三档时长 + ease-out；尊重 `SystemParameters.ClientAreaAnimation`；拖动期间不掉帧 |
 | R06 | `optimize` ＋ `adapt.native` | 拖动/切换性能、DPI 与多屏适配 | 拖动时 UI 无卡顿（帧率证据）；窗口拉伸布局稳定 |
 | R07 | `polish`（终局） | 全表面收口 | 全量 verify 通过 + 截图墙 + 报告 |

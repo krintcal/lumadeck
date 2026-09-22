@@ -26,31 +26,31 @@ typography:
     fontFamily: "Segoe UI Variable Text, Microsoft YaHei UI, HarmonyOS Sans SC, MiSans, Segoe UI, sans-serif"
     fontSize: "22px"
     fontWeight: 600
-    lineHeight: 1.25
     letterSpacing: "normal"
   headline:
     fontFamily: "Segoe UI Variable Text, Microsoft YaHei UI, HarmonyOS Sans SC, MiSans, Segoe UI, sans-serif"
     fontSize: "18px"
     fontWeight: 600
-    lineHeight: 1.3
     letterSpacing: "normal"
   title:
     fontFamily: "Segoe UI Variable Text, Microsoft YaHei UI, HarmonyOS Sans SC, MiSans, Segoe UI, sans-serif"
     fontSize: "13px"
     fontWeight: 600
-    lineHeight: 1.35
     letterSpacing: "normal"
   body:
     fontFamily: "Segoe UI Variable Text, Microsoft YaHei UI, HarmonyOS Sans SC, MiSans, Segoe UI, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    letterSpacing: "normal"
+  caption:
+    fontFamily: "Segoe UI Variable Text, Microsoft YaHei UI, HarmonyOS Sans SC, MiSans, Segoe UI, sans-serif"
     fontSize: "12px"
     fontWeight: 400
-    lineHeight: 1.42
     letterSpacing: "normal"
   label:
     fontFamily: "Segoe UI Variable Text, Microsoft YaHei UI, HarmonyOS Sans SC, MiSans, Segoe UI, sans-serif"
-    fontSize: "12px"
+    fontSize: "13px"
     fontWeight: 500
-    lineHeight: 1.3
     letterSpacing: "normal"
 rounded:
   control: "6px"
@@ -88,7 +88,8 @@ components:
   input-numeric:
     backgroundColor: "{colors.light-control}"
     textColor: "{colors.light-ink}"
-    typography: "{typography.label}"
+    fontSize: "12px"
+    fontWeight: 600
     rounded: "{rounded.control}"
     width: "54px"
     height: "28px"
@@ -170,11 +171,21 @@ The application and tray mark is a compact monitor silhouette containing a light
 **Character:** Familiar, compact, and highly legible. One family keeps the application native and prevents decorative typography from competing with values and controls.
 
 ### Hierarchy
-- **Display** (600, 22px, 1.25): full-panel page title only.
-- **Headline** (600, 18px, 1.3): monitor names and major empty-state titles.
-- **Title** (600, 13px, 1.35): section titles and compact flyout headings.
-- **Body** (400, 12px, 1.42): explanations, status, and device metadata; prose should remain under approximately 65 characters per line.
-- **Label** (500, 12px, 1.3): buttons, values, field labels, and compact control captions.
+
+Sizes are WPF DIPs (the metadata uses px notation), not physical pixels. Theme.cs defines each role as `<Role>FontSize` and `<Role>FontWeight`. The three compact text tiers are caption 12, body/action/title 13, and prominent value 18; page titles remain 22. This is not a claim that every existing surface uses only three sizes.
+
+| Metadata | Theme role | Size / weight | Purpose and current source |
+|---|---|---|---|
+| display | PageTitle | 22 / SemiBold (600) | Full-panel title: DisplaysPage, SettingsPage, AboutPage, QuickBrightnessPage. |
+| headline | BrightnessValue | 18 / SemiBold (600) | TrayFlyoutRows brightness input. No current page headline uses 18; this legacy metadata key names the prominent value. |
+| title | SectionTitleCompact | 13 / SemiBold (600) | DisplaysPage monitor name and Theme.BuildSectionTitle; compact identity/group headings. |
+| label | ActionLabel | 13 / Medium (500) | Theme.Btn default command label; callers may retain explicit overrides. |
+| body | Body | 13 / Normal (400) | SettingsPage introductory explanation and Theme.BuildHelperText; sustained explanatory copy with wrapping. |
+| caption | Caption | 12 / Normal (400) | DisplaysPage compact page context and Theme.BuildInlineStatus; short context, status, or supporting metadata. |
+
+R04 binds only Theme.Btn to the named role. Other locations above demonstrate existing equivalent values, not migrated token references. Body versus caption depends on reading purpose and density, not sentence punctuation: some existing AboutPage prose remains 12. Do not enlarge monitor names to 18 or normalize page literals in this round. Existing 11 DIP metadata, 15 DIP dialog headings, and explicit caller overrides remain outside this contract migration. The numeric-input preview represents DisplaysPage valueInput (12/SemiBold), an existing override rather than ActionLabel; the tray uses BrightnessValue instead.
+
+Font family and normal tracking continue to inherit from the existing window font stack. Line height stays WPF automatic unless a caller specifies it; BuildHelperText explicitly uses 17 DIP for 13 DIP text. The old ratio metadata was not an implemented global line-height contract. Keep prose approximately under 65 characters per line where the surface permits, while respecting existing compact layouts and wrapping; no new measure, line-height, or font asset is applied here.
 
 ### Named Rules
 

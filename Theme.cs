@@ -50,6 +50,20 @@ namespace LumaDeckApp
 
     internal static class Theme
     {
+        // Typography contract in WPF DIPs; page literals migrate in separate rounds.
+        internal const double PageTitleFontSize = 22.0;
+        internal static readonly FontWeight PageTitleFontWeight = FontWeights.SemiBold;
+        internal const double BrightnessValueFontSize = 18.0;
+        internal static readonly FontWeight BrightnessValueFontWeight = FontWeights.SemiBold;
+        internal const double SectionTitleCompactFontSize = 13.0;
+        internal static readonly FontWeight SectionTitleCompactFontWeight = FontWeights.SemiBold;
+        internal const double ActionLabelFontSize = 13.0;
+        internal static readonly FontWeight ActionLabelFontWeight = FontWeights.Medium;
+        internal const double BodyFontSize = 13.0;
+        internal static readonly FontWeight BodyFontWeight = FontWeights.Normal;
+        internal const double CaptionFontSize = 12.0;
+        internal static readonly FontWeight CaptionFontWeight = FontWeights.Normal;
+
         private const string ResourceCard = "LumaDeck.Theme.Card";
         private const string ResourceSurface = "LumaDeck.Theme.Surface";
         private const string ResourceBorder = "LumaDeck.Theme.Border";
@@ -1222,8 +1236,8 @@ namespace LumaDeckApp
                 BorderBrush = primary ? CommandAccentBrush() : BorderBrush(),
                 Background = primary ? CommandAccentBrush() : SurfaceBrush(),
                 Foreground = primary ? PrimaryTextBrush() : MutedBrush(),
-                FontWeight = FontWeights.Medium,
-                FontSize = 13,
+                FontWeight = ActionLabelFontWeight,
+                FontSize = ActionLabelFontSize,
                 Content = text,
                 Tag = primary ? "Primary" : "Secondary",
                 Template = BuildButtonTemplate(ControlRadius().TopLeft),
