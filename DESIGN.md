@@ -154,7 +154,29 @@ Motion communicates state and never delays brightness input. The flyout enters o
 
 Every hover-capable role, including primary, secondary, caption-close, tray-overflow, tray-settings, and tray-close, uses the shared 80ms fill transition. Press feedback remains a separate 60ms motion and never replaces the hover role.
 
-All motion is guarded by `SystemParameters.ClientAreaAnimation`. High-contrast and reduced-animation paths use immediate state changes.
+All motion follows the shared MotionPolicy gate described below; disabled paths apply their final state immediately.
+
+## 动效契约
+
+`UiMotion.cs` 的 `MotionPolicy` 是唯一时长来源；保持 C# 5 / .NET Framework 4.0 的 WPF 实现。
+
+| 角色 | 时长 | 属性与边界 |
+|---|---|---|
+| ContinuousInput | 0 ms | 连续亮度输入立即反馈，不增加硬件调用或等待。 |
+| Press | 60 ms | 按下透明度 0.82，释放 1；禁用动效时保持 1。 |
+| Hover | 80 ms | 保留 ColorAnimation 填充过渡。 |
+| Status | 120 ms | 状态透明度 0.35 → 1。 |
+| Flyout | 120 ms | 透明度与最多 4 DIP 的 RenderTransform 平移；Window 参数只淡入，无缩放。 |
+| Page | 140 ms | 透明度与 2 DIP 的 RenderTransform 平移。 |
+| SuccessHold | 1200 ms | 成功信息展示时长，不是转场档位；保留 OpticalSignal 计时器。 |
+
+`TransitionMilliseconds` 是 Page 的既有别名；OpticalSignal 仍用它作为 pending 展示计时，不在本轮改变状态机时序。所有过渡使用 QuinticEase / EaseOut，不增加回弹、弹性或新档位。
+
+允许 opacity、translate、scale、颜色/背景、阴影/模糊；允许属性不代表应新增效果。禁止动画化 Width、Height、Margin、Padding 以及位置重排；平移仅指 RenderTransform，不改变布局。
+
+判定链：应用 EnableMotion（空 settings 默认开启）且 SystemParameters.ClientAreaAnimation 且 SystemParameters.MenuAnimation 且非 SystemParameters.HighContrast。任一动画开关关闭或高对比开启，全部上述过渡禁用，直接设置终态；成功展示计时仍保留。Theme 监听三个系统属性，刷新 MotionPolicy 后发出 ThemeChanged。恢复系统动画仍受用户 EnableMotion 限制。
+
+执行边界：UiMotion 的悬停/页面/弹窗适配器及 WpfOpacityMotionAdapter 执行动画；Theme 保留按压事件、弱引用控件登记和 RevealStatus 入口，委托透明度执行。禁用时清除透明度动画时钟，按压/状态透明度回到 1，页面/弹窗同时恢复 Transform.Identity；正在运行的透明度过渡通过弱引用登记在 ThemeChanged 分发前结束。悬停沿用主题事件的代次失效机制，直接替换目标画笔。OpticalSignal 的状态机、计时器与生命周期不迁移，避免改变 pending/成功信息的语义。
 
 ## Iconography
 

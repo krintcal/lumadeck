@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -21,6 +22,7 @@ namespace LumaDeckApp
         private static bool userEffectsEnabled = true;
         private static bool clientAreaAnimation =
             SystemParameters.ClientAreaAnimation;
+        private static bool menuAnimation = SystemParameters.MenuAnimation;
         private static bool highContrast = SystemParameters.HighContrast;
         private static MotionPolicy current = CreateCurrent();
 
@@ -72,6 +74,7 @@ namespace LumaDeckApp
             return new MotionPolicy(
                 userEnabled &&
                 clientAreaAnimation &&
+                SystemParameters.MenuAnimation &&
                 !highContrast,
                 userEnabled);
         }
@@ -80,7 +83,19 @@ namespace LumaDeckApp
             bool clientAreaAnimationEnabled,
             bool highContrastEnabled)
         {
+            return RefreshSystemPreferences(
+                clientAreaAnimationEnabled,
+                SystemParameters.MenuAnimation,
+                highContrastEnabled);
+        }
+
+        internal static bool RefreshSystemPreferences(
+            bool clientAreaAnimationEnabled,
+            bool menuAnimationEnabled,
+            bool highContrastEnabled)
+        {
             clientAreaAnimation = clientAreaAnimationEnabled;
+            menuAnimation = menuAnimationEnabled;
             highContrast = highContrastEnabled;
             var updated = CreateCurrent();
             var changed =
@@ -95,6 +110,7 @@ namespace LumaDeckApp
             return new MotionPolicy(
                 userEffectsEnabled &&
                 clientAreaAnimation &&
+                menuAnimation &&
                 !highContrast,
                 userEffectsEnabled);
         }
@@ -380,6 +396,79 @@ namespace LumaDeckApp
         }
     }
 
+    // Theme retains control binding/lifetime; this adapter owns opacity execution.
+    internal static class WpfOpacityMotionAdapter
+    {
+        private sealed class ActiveMotion
+        {
+            internal WeakReference Element;
+            internal bool ResetTransform;
+        }
+
+        private static readonly List<ActiveMotion> active = new List<ActiveMotion>();
+
+        internal static void Track(UIElement element, bool resetTransform)
+        {
+            Forget(element);
+            active.Add(new ActiveMotion
+            {
+                Element = new WeakReference(element),
+                ResetTransform = resetTransform
+            });
+        }
+
+        internal static void Forget(UIElement element)
+        {
+            for (var index = active.Count - 1; index >= 0; index--)
+            {
+                var target = active[index].Element.Target;
+                if (target == null || ReferenceEquals(target, element))
+                {
+                    active.RemoveAt(index);
+                }
+            }
+        }
+
+        internal static void FinishWhenDisabled()
+        {
+            if (MotionPolicy.Current.AnimationsEnabled) { return; }
+            foreach (var motion in active)
+            {
+                var element = motion.Element.Target as UIElement;
+                if (element == null) { continue; }
+                element.BeginAnimation(UIElement.OpacityProperty, null);
+                element.Opacity = 1;
+                if (motion.ResetTransform)
+                {
+                    element.RenderTransform = Transform.Identity;
+                }
+            }
+            active.Clear();
+        }
+
+        internal static void Animate(
+            UIElement element, double? from, double target, TimeSpan duration)
+        {
+            if (!MotionPolicy.Current.AnimationsEnabled)
+            {
+                Forget(element);
+                element.BeginAnimation(UIElement.OpacityProperty, null);
+                element.Opacity = target;
+                return;
+            }
+            Track(element, false);
+            var animation = new DoubleAnimation
+            {
+                From = from,
+                To = target,
+                Duration = new Duration(duration),
+                EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut }
+            };
+            animation.Completed += delegate { Forget(element); };
+            element.BeginAnimation(UIElement.OpacityProperty, animation);
+        }
+    }
+
     internal static class WpfPageTransitionAdapter
     {
         internal static void Apply(
@@ -391,6 +480,7 @@ namespace LumaDeckApp
                 return;
             }
 
+            WpfOpacityMotionAdapter.Forget(element);
             element.BeginAnimation(
                 UIElement.OpacityProperty,
                 null);
@@ -415,8 +505,10 @@ namespace LumaDeckApp
             {
                 EasingFunction = easing
             };
+            WpfOpacityMotionAdapter.Track(element, true);
             opacity.Completed += delegate
             {
+                WpfOpacityMotionAdapter.Forget(element);
                 element.BeginAnimation(
                     UIElement.OpacityProperty,
                     null);
@@ -454,6 +546,7 @@ namespace LumaDeckApp
                 return;
             }
 
+            WpfOpacityMotionAdapter.Forget(element);
             element.BeginAnimation(
                 UIElement.OpacityProperty,
                 null);
@@ -483,8 +576,10 @@ namespace LumaDeckApp
             {
                 EasingFunction = easing
             };
+            WpfOpacityMotionAdapter.Track(element, true);
             opacity.Completed += delegate
             {
+                WpfOpacityMotionAdapter.Forget(element);
                 element.BeginAnimation(
                     UIElement.OpacityProperty,
                     null);

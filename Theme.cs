@@ -155,6 +155,7 @@ namespace LumaDeckApp
         {
             RefreshRoleBrushes();
             ResetPressTransformsWhenDisabled();
+            WpfOpacityMotionAdapter.FinishWhenDisabled();
             var handler = ThemeChanged;
             if (handler != null)
             {
@@ -546,10 +547,12 @@ namespace LumaDeckApp
         {
             if (args == null ||
                 args.PropertyName == "HighContrast" ||
-                args.PropertyName == "ClientAreaAnimation")
+                args.PropertyName == "ClientAreaAnimation" ||
+                args.PropertyName == "MenuAnimation")
             {
-                MotionPolicy.RefreshSystemPolicy(
+                MotionPolicy.RefreshSystemPreferences(
                     SystemParameters.ClientAreaAnimation,
+                    SystemParameters.MenuAnimation,
                     SystemParameters.HighContrast);
                 NotifyThemeChanged();
             }
@@ -624,15 +627,9 @@ namespace LumaDeckApp
                 return;
             }
 
-            if (!AnimationsEnabled())
-            {
-                element.Opacity = 1;
-                return;
-            }
-
-            var easing = new QuinticEase { EasingMode = EasingMode.EaseOut };
-            element.BeginAnimation(UIElement.OpacityProperty,
-                new DoubleAnimation(0.35, 1, TimeSpan.FromMilliseconds(MotionPolicy.StatusMilliseconds)) { EasingFunction = easing });
+            WpfOpacityMotionAdapter.Animate(
+                element, 0.35, 1,
+                TimeSpan.FromMilliseconds(MotionPolicy.StatusMilliseconds));
         }
 
         private static void AnimateOpacity(
@@ -640,9 +637,7 @@ namespace LumaDeckApp
             double target,
             TimeSpan duration)
         {
-            var easing = new QuinticEase { EasingMode = EasingMode.EaseOut };
-            var animation = new DoubleAnimation(target, new Duration(duration)) { EasingFunction = easing };
-            element.BeginAnimation(UIElement.OpacityProperty, animation);
+            WpfOpacityMotionAdapter.Animate(element, null, target, duration);
         }
 
         private static void ResetPressTransformsWhenDisabled()
