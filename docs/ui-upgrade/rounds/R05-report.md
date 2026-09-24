@@ -102,3 +102,21 @@ before-render.log / after-render.log / build.log / consistency.log / smoke.log /
 单一提交：ui: R05 - motion layer consolidation。
 
 Commit hash 精确读取：git log -1 --format=%H -- docs/ui-upgrade/rounds/R05-report.md。与前轮相同，用报告所属提交解析避免自引用 hash；实际 hash 在交付回复中记录。
+
+## 复核（普瑞塞斯 · 2026-09-24 15:54）
+
+代码由 Codex 起草（9/22 撞额度停在半路）、9/24 续作完成并自验后提交 `3b85f62`。以下为**我按其工作区实际内容重跑**的结果，不采信自述：
+
+| 复核项 | 结果 |
+|---|---|
+| `cmd /c build-exe.cmd` | PASS，exit 0，`LumaDeck.exe` 1,858,048 B |
+| `smoke-test.ps1` | PASS（非 GUI） |
+| `verify-ui-consistency.ps1` | PASS |
+| `verify-motion-policy.ps1`（本轮新增） | **PASS**：16 种开关组合、4 处运行中禁用门、状态/按压/悬停/页面/弹窗终态与陈旧时钟取消（离屏；脚本自身已声明未做真实交互与帧率测量） |
+| `verify-static-ui-render.ps1` | PASS，344 例，manifest `335940E656EE0FF4AF116AAD04869C499035B4DFEC2FD90FB4C57928C4B22DCC` |
+| **344 例配对 vs R06 验证基线** | **344/344 配对、变化 0、无缺失无新增** —— 动效属运行时行为，静态渲染零变化，符合本轮预期；与本报告自测的"0 变化"一致 |
+
+范围复核：本提交只含 `UiMotion.cs`(+95) / `Theme.cs` / `DESIGN.md` / 计划 / 本报告 / `verify-motion-policy.ps1`；**页面文件、`Monitor*`、XAML、构建脚本零 diff** ✓
+
+未复核项（与本报告一致）：真实交互与帧率、混合 DPI/多屏、Narrator、`-InteractiveGui`（按要求未跑）。**R05 判定：通过。**
+
