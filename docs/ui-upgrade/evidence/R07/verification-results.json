@@ -1,0 +1,266 @@
+﻿[
+    {
+        "script":  "verify-app-command-registry.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:21:53.9141170+08:00",
+        "seconds":  0.64,
+        "log":  "run-20260927/verify-app-command-registry.log"
+    },
+    {
+        "script":  "verify-appearance-settings.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:21:54.6111703+08:00",
+        "seconds":  0.22,
+        "log":  "run-20260927/verify-appearance-settings.log"
+    },
+    {
+        "script":  "verify-brightness-control-state.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:21:54.8384821+08:00",
+        "seconds":  0.48,
+        "log":  "run-20260927/verify-brightness-control-state.log"
+    },
+    {
+        "script":  "verify-build-project.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:21:55.3241447+08:00",
+        "seconds":  2.19,
+        "log":  "run-20260927/verify-build-project.log"
+    },
+    {
+        "script":  "verify-commercial-readiness.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:21:57.5190885+08:00",
+        "seconds":  1.79,
+        "log":  "run-20260927/verify-commercial-readiness.log"
+    },
+    {
+        "script":  "verify-exit-signal-readiness.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:21:59.3091527+08:00",
+        "seconds":  2.01,
+        "log":  "run-20260927/verify-exit-signal-readiness.log"
+    },
+    {
+        "script":  "verify-flyout-surface.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:01.3260520+08:00",
+        "seconds":  0.27,
+        "log":  "run-20260927/verify-flyout-surface.log"
+    },
+    {
+        "script":  "verify-gui-flyout-close.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:01.5984566+08:00",
+        "seconds":  1.52,
+        "log":  "run-20260927/verify-gui-flyout-close.log"
+    },
+    {
+        "script":  "verify-gui-window-placement.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:03.1258760+08:00",
+        "seconds":  4.82,
+        "log":  "run-20260927/verify-gui-window-placement.log"
+    },
+    {
+        "script":  "verify-icon-assets.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:07.9467281+08:00",
+        "seconds":  0.96,
+        "log":  "run-20260927/verify-icon-assets.log"
+    },
+    {
+        "script":  "verify-luma-aperture-performance.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:08.9127402+08:00",
+        "seconds":  12.29,
+        "log":  "run-20260927/verify-luma-aperture-performance.log"
+    },
+    {
+        "script":  "verify-luma-precision.ps1",
+        "status":  "FAIL",
+        "exitCode":  1,
+        "started":  "2026-09-27T22:22:21.2080658+08:00",
+        "seconds":  0.26,
+        "log":  "run-20260927/verify-luma-precision.log"
+    },
+    {
+        "script":  "verify-monitor-command-scheduler.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:21.4836076+08:00",
+        "seconds":  1.8,
+        "log":  "run-20260927/verify-monitor-command-scheduler.log"
+    },
+    {
+        "script":  "verify-monitor-row-identity.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:23.2927373+08:00",
+        "seconds":  0.3,
+        "log":  "run-20260927/verify-monitor-row-identity.log"
+    },
+    {
+        "script":  "verify-monitor-snapshot-service.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:23.5974297+08:00",
+        "seconds":  4.75,
+        "log":  "run-20260927/verify-monitor-snapshot-service.log"
+    },
+    {
+        "script":  "verify-monitor-timeout.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:28.3528494+08:00",
+        "seconds":  0.25,
+        "log":  "run-20260927/verify-monitor-timeout.log"
+    },
+    {
+        "script":  "verify-motion-policy.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:28.6088959+08:00",
+        "seconds":  0.54,
+        "log":  "run-20260927/verify-motion-policy.log"
+    },
+    {
+        "script":  "verify-optical-signal.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:29.1473028+08:00",
+        "seconds":  15.43,
+        "log":  "run-20260927/verify-optical-signal.log"
+    },
+    {
+        "script":  "verify-optical-ui-foundation.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:44.5850908+08:00",
+        "seconds":  0.37,
+        "log":  "run-20260927/verify-optical-ui-foundation.log"
+    },
+    {
+        "script":  "verify-product-controls.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:44.9662422+08:00",
+        "seconds":  0.37,
+        "log":  "run-20260927/verify-product-controls.log"
+    },
+    {
+        "script":  "verify-product-settings-pages.ps1",
+        "status":  "FAIL",
+        "exitCode":  1,
+        "started":  "2026-09-27T22:22:45.3392376+08:00",
+        "seconds":  3.05,
+        "log":  "run-20260927/verify-product-settings-pages.log"
+    },
+    {
+        "script":  "verify-product-shell.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:48.3961249+08:00",
+        "seconds":  0.37,
+        "log":  "run-20260927/verify-product-shell.log"
+    },
+    {
+        "script":  "verify-product-shell-accessibility.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:48.7719087+08:00",
+        "seconds":  1.14,
+        "log":  "run-20260927/verify-product-shell-accessibility.log"
+    },
+    {
+        "script":  "verify-product-shell-runtime.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:49.9178369+08:00",
+        "seconds":  7.75,
+        "log":  "run-20260927/verify-product-shell-runtime.log"
+    },
+    {
+        "script":  "verify-quick-brightness-page.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:22:57.6728610+08:00",
+        "seconds":  2.77,
+        "log":  "run-20260927/verify-quick-brightness-page.log"
+    },
+    {
+        "script":  "verify-real-hardware-acceptance.ps1",
+        "status":  "FAIL",
+        "exitCode":  1,
+        "started":  "2026-09-27T22:23:00.4508437+08:00",
+        "seconds":  0.39,
+        "log":  "run-20260927/verify-real-hardware-acceptance.log"
+    },
+    {
+        "script":  "verify-release.ps1",
+        "status":  "FAIL",
+        "exitCode":  1,
+        "started":  "2026-09-27T22:23:00.8463563+08:00",
+        "seconds":  20.1,
+        "log":  "run-20260927/verify-release.log"
+    },
+    {
+        "script":  "verify-runtime-layout.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:23:20.9505075+08:00",
+        "seconds":  0.21,
+        "log":  "run-20260927/verify-runtime-layout.log"
+    },
+    {
+        "script":  "verify-script-safety.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:23:21.1959665+08:00",
+        "seconds":  0.24,
+        "log":  "run-20260927/verify-script-safety.log"
+    },
+    {
+        "script":  "verify-self-check.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:23:21.4450140+08:00",
+        "seconds":  1.28,
+        "log":  "run-20260927/verify-self-check.log"
+    },
+    {
+        "script":  "verify-settings-compatibility.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:23:22.7320075+08:00",
+        "seconds":  1.27,
+        "log":  "run-20260927/verify-settings-compatibility.log"
+    },
+    {
+        "script":  "verify-settings-resilience.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:23:24.0005225+08:00",
+        "seconds":  1.36,
+        "log":  "run-20260927/verify-settings-resilience.log"
+    },
+    {
+        "script":  "verify-source-layout.ps1",
+        "status":  "PASS",
+        "exitCode":  0,
+        "started":  "2026-09-27T22:23:25.3746263+08:00",
+        "seconds":  0.26,
+        "log":  "run-20260927/verify-source-layout.log"
+    }
+]

@@ -45,7 +45,7 @@
 | R04（完成） | `typeset` | Theme.cs 排版角色契约及文档 | 六个角色；344例前后变化0；中英文亮暗125%/150%共16张图检查通过，详见 `ui-upgrade/rounds/R04-report.md` |
 | R05（完成） | `animate` | `UiMotion.cs` 与 Theme 强相关动效适配、契约文档 | 补齐 MenuAnimation 判定与运行中禁用终态；构建、一致性、非 GUI 冒烟、OpticalSignal、动效策略验证通过；344 例按文件名配对全相同，真实交互/帧率未执行；**我方复核**：build/smoke/consistency/动效策略全 PASS、344 例配对 vs R06 基线 **0 变化** ✓；详见 `ui-upgrade/rounds/R05-report.md` |
 | R06（完成） | `adapt.native` | DisplaysPage.cs 写入失败恢复区（P0 F01） | 恢复按钮完整；344例仅16张失败态变化、328张不变；20对含700×460紧凑壳证据，构建/一致性/可访问性/冒烟通过；详见 `ui-upgrade/rounds/R06-report.md` |
-| R07 | `polish`（终局） | 全表面收口 | 全量 verify 通过 + 截图墙 + 报告 |
+| R07（完成） | `polish`（终局） | 全表面收口 | 原生审计 **16/20（Good）**，R01 的 P0 与 4 项 P1 全部确认关闭；全量 45 条验证逐条记录、截图墙与证据齐；**生产代码零 diff**（不为产出 diff 而改）；三条 P2 均为旧验证断言，已由我按原意维护（`verify-luma-precision` / `verify-task-4-visual-system` / `verify-product-settings-pages` 修后 PASS）；详见 `ui-upgrade/rounds/R07-report.md` |
 
 > 顺序理由：先诊断（R01）→ 再收敛基础（令牌）→ 形状（布局）→ 字（排版）→ 动（动效）→ 性能与适配 → 收口。每轮都建立在前一轮的稳定基线上。
 >

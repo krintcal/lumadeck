@@ -1,0 +1,7 @@
+﻿{
+    "command":  "cmd /c build-exe.cmd",
+    "exitCode":  0,
+    "baselineCommit":  "2fe19e110ebaaaaf715ffb0b008a71ab1f4abd2e",
+    "executableBytes":  1858048,
+    "note":  "Initial build succeeded; verify-release also rebuilt using the unchanged entry point before its later Task 4 failure."
+}

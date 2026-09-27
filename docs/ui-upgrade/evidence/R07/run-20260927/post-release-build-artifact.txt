@@ -1,0 +1,8 @@
+﻿
+
+Algorithm : SHA256
+Hash      : A8507E25331FB33C31D22A0A98583AEC44DCAD77A8A75758C352B86E348A4749
+Path      : C:\Users\12547\Desktop\LumaDeck\LumaDeck.exe
+
+
+
