@@ -124,9 +124,9 @@ Require-Pattern $displays 'Theme\.BuildMonitorSkeleton\s*\(\s*false\s*\)' `
     "Displays loading must use the shared geometry-matched monitor skeleton."
 Reject-Pattern $quick 'BuildEditorBand[\s\S]*?Background\s*=\s*Theme\.SurfaceBrush\s*\(\s*\)' `
     "Quick Brightness must not use a floating editor card."
-Require-Pattern $quick 'Width\s*=\s*560' `
+Require-Pattern $quick 'MaxWidth\s*=\s*640' `
     "Quick Brightness must use the shared bounded content track."
-Require-Pattern $about 'Width\s*=\s*560[\s\S]*?Localizer\.Get\(\s*"diagnostics"\s*\)' `
+Require-Pattern $about 'MaxWidth\s*=\s*640[\s\S]*?Localizer\.Get\(\s*"diagnostics"\s*\)' `
     "About must use the shared bounded product and diagnostics information column."
 
 if ($failures.Count -gt 0) {

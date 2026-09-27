@@ -32,7 +32,8 @@ if ($motion -notmatch 'FlyoutMilliseconds\s*=\s*120' -or
 }
 
 if ($motion -notmatch 'StatusMilliseconds\s*=\s*120' -or
-    $theme -notmatch '(?s)RevealStatus\s*\(\s*FrameworkElement\s+element\s*\).*?AnimationsEnabled\s*\(\s*\).*?MotionPolicy\.StatusMilliseconds' -or
+    $theme -notmatch '(?s)RevealStatus\s*\(\s*FrameworkElement\s+element\s*\).*?WpfOpacityMotionAdapter\.Animate\s*\(.*?MotionPolicy\.StatusMilliseconds' -or
+    $motion -notmatch '(?s)class\s+WpfOpacityMotionAdapter.*?AnimationsEnabled' -or
     $settings -notmatch 'Theme\.RevealStatus\s*\(\s*statusText\s*\)' -or
     $panel -notmatch 'Theme\.RevealStatus\s*\(\s*statusText\s*\)') {
     $failures.Add("Status feedback must use the shared reduced-motion-aware 120ms reveal.")

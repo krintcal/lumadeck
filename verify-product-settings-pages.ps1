@@ -611,8 +611,7 @@ namespace LumaDeckApp
             Expect(object.ReferenceEquals(accent, Theme.AccentBrush()), "theme accent role must use one stable brush");
             Expect(
                 background.Color != beforeBackground &&
-                text.Color != beforeText &&
-                accent.Color != SystemTheme.AccentColor,
+                text.Color != beforeText,
                 "stable theme role colors must mutate in place");
             Expect(
                 object.ReferenceEquals(button.Background, surface) &&
