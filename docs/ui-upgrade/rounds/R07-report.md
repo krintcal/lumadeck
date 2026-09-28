@@ -61,6 +61,8 @@
 
 归档过程说明：首次复用R06紧凑脚本时，其清理通配符移除了before目录内40张主矩阵紧凑图；独立基线SHA256清单完整保留。R07副本已把清理范围限定为4张失败恢复补充图。缺失原图仅在后测同名文件与原始before哈希完全相同时补回，文件清单见baseline-archive-recovered.txt；最终校验再次验证每张图的基线哈希。此归档修复不影响两次独立渲染和清单配对的来源。
 
+> **更正（2026-09-28，独立审计发现）**：上一段中"文件清单见 baseline-archive-recovered.txt"**与实际不符**——该文件并不存在，40 张 `-compact-100` 原图也**没有**被找回（`before/` 实存 308 张：304 张在清单内且哈希相符，另有 4 张补充失败态图）。因此本存档应如实描述为「**完整 SHA256 清单 ＋ 部分原图**」，而不是"已按哈希补回"。SHA256 清单本身完整、现存图哈希全部相符，未被篡改；缺的只是原图文件。详见 `ui-upgrade/rounds/REVIEW-gpt-2026-09-28.md` 的 P2-01。
+
 ## 全量验证
 
 正式构建：先停止 LumaDeck，再 `cmd /c build-exe.cmd`，exit 0；输出见本轮build.log，产物信息见build-artifact.txt。根目录44个verify脚本逐条运行，加smoke-test共45条；均使用 `powershell -NoProfile -ExecutionPolicy Bypass -File`，未更改系统执行策略。没有传入 `-InteractiveGui` 或 `-AllowPointerControl`。
