@@ -782,7 +782,10 @@ foreach ($failure in Test-CorrectiveSourceContracts $correctiveSources) { $failu
 foreach ($failure in Test-CorrectiveDocumentation $readme $product $design $completionAudit $selfAudit) { $failures.Add($failure) }
 
 $productShellSection = Get-MarkdownSection $product "Product Shell"
-if ($productShellSection -notmatch '(?im)ProductShellWindow.*Displays.*Quick brightness.*Settings.*About') {
+# 2026-10-12: PRODUCT.md now names the shell's brightness preset editor instead of
+# "Quick brightness" (the presets live inside Settings; the rail is Displays/Settings/
+# About). Accept either phrasing so the assertion keeps describing the real product.
+if ($productShellSection -notmatch '(?im)ProductShellWindow.*Displays.*(?:Quick brightness|brightness presets).*Settings.*About') {
     $failures.Add("PRODUCT Product Shell must state ProductShellWindow ownership.")
 }
 if ($productShellSection -notmatch '(?im)settings no longer open a separate window') {
