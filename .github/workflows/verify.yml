@@ -1,0 +1,75 @@
+name: Windows verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build direct executable
+        run: |
+          New-Item -ItemType Directory -Path artifacts/ci/logs -Force | Out-Null
+          Stop-Process -Name LumaDeck -ErrorAction SilentlyContinue
+          cmd /c build-exe.cmd 2>&1 | Tee-Object artifacts/ci/logs/build.log
+          if ($LASTEXITCODE -ne 0) { throw "Direct build failed: exit $LASTEXITCODE; see build.log" }
+      - name: Declare interactive and hardware exclusions
+        run: |
+          Write-Host 'SKIP verify-release.ps1 -InteractiveGui: hosted runner has no operator desktop for GUI acceptance.'
+          Write-Host 'SKIP verify-real-hardware-acceptance.ps1: hosted runner has no authorized physical monitor or pointer-control session.'
+          Write-Host 'These release gates must pass locally before publishing; CI is not hardware certification.'
+      - name: Default release gate
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\verify-release.ps1 2>&1 | Tee-Object artifacts/ci/logs/verify-release.log
+          if ($LASTEXITCODE -ne 0) { throw "Default release gate failed: exit $LASTEXITCODE; see verify-release.log. Environment-dependent failures must be investigated." }
+      - name: Static render matrix
+        if: ${{ !cancelled() }}
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\verify-static-ui-render.ps1 2>&1 | Tee-Object artifacts/ci/logs/static-render.log
+          if ($LASTEXITCODE -ne 0) { throw "Static render failed: exit $LASTEXITCODE; see static-render.log" }
+      - name: Verify every static SHA256 manifest entry
+        if: ${{ !cancelled() }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $directory = Join-Path $PWD 'runtime/diagnostics/static-matrix'
+          $manifest = Join-Path $directory 'static-matrix.sha256'
+          if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { throw 'Static matrix manifest is missing.' }
+          $lines = @(Get-Content -LiteralPath $manifest)
+          if ($lines.Count -eq 0) { throw 'Static matrix manifest is empty.' }
+          $seen = @{}
+          foreach ($line in $lines) {
+            if ($line -notmatch '^([A-Fa-f0-9]{64})  ([^/\\]+\.png)$') { throw "Malformed manifest entry: $line" }
+            $expected = $Matches[1]
+            $name = $Matches[2]
+            if ($seen.ContainsKey($name)) { throw "Duplicate manifest entry: $name" }
+            $seen[$name] = $true
+            $actual = (Get-FileHash -LiteralPath (Join-Path $directory $name) -Algorithm SHA256).Hash
+            if ($actual -ne $expected) { throw "Static render SHA256 mismatch: $name" }
+          }
+          $images = @(Get-ChildItem -LiteralPath $directory -Filter '*.png' -File)
+          if ($images.Count -ne $seen.Count) { throw 'Manifest does not cover every static PNG.' }
+          "PASS verified $($seen.Count) static PNG checksums." | Tee-Object artifacts/ci/logs/static-sha256.log
+      - name: Upload build products and verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            LumaDeck.exe
+            artifacts/Release/LumaDeck.exe
+            artifacts/Release/LumaDeck.pdb
+            artifacts/ci/logs/
+            runtime/diagnostics/
+            runtime/logs/

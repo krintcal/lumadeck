@@ -1,0 +1,32 @@
+# Target: C# 5 / .NET Framework 4.0.
+# Forbidden: string interpolation, nameof, expression-bodied members, out var,
+# pattern matching, tuples, local functions, ??=.
+# EditorConfig records style; the compiler/review enforce language restrictions.
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+end_of_line = lf
+insert_final_newline = true
+
+[Program.cs]
+# Preserve the existing UTF-8 BOM / LF source exception.
+charset = utf-8-bom
+
+[{Models,MonitorServices,Services,TrayController,TrayFlyout}.cs]
+# These sources have mixed endings with LF dominant; retain the existing BOM.
+charset = utf-8-bom
+
+[{Theme,UiMotion}.cs]
+end_of_line = crlf
+
+[*.sln]
+indent_style = tab
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.csproj]
+indent_size = 2

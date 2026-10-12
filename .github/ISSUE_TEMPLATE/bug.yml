@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a reproducible LumaDeck problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security issues, follow SECURITY.md instead of posting details here.
+        In About, use Copy diagnostics. From the application folder, run `LumaDeck.exe --version` and `LumaDeck.exe --self-check` to write reports under `runtime/diagnostics`.
+        For monitor discovery details, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\diagnose-lumadeck.ps1` locally. See SUPPORT.md; review files for private paths/device identifiers before attaching them.
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build
+      description: Use winver to find the version and OS build.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LumaDeck version
+      description: From About or runtime/diagnostics/lumadeck-version.txt.
+    validations:
+      required: true
+  - type: textarea
+    id: topology
+    attributes:
+      label: Display topology
+      description: Internal/external display counts, models, resolution per display, primary display, connections/docks, and local or remote session.
+    validations:
+      required: true
+  - type: input
+    id: scaling
+    attributes:
+      label: Scaling per display
+      description: For example, internal 150%, external 100%.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include frequency and the exact control/action involved.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics and relevant logs
+      description: Attach reviewed runtime/diagnostics reports and relevant runtime/logs/LumaDeck.log snippets. If export failed, include the command and error.
