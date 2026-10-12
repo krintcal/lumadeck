@@ -1,4 +1,4 @@
-param()
+﻿param()
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -728,10 +728,40 @@ function Assert-HighContrastSurface {
     )
 
     Mount-RuntimeRoot -Root $Root -Width $Width -Height $Height
-    $motionSettledAt = [DateTime]::UtcNow.AddMilliseconds(250)
-    Invoke-DispatcherUntil `
-        -Condition { [DateTime]::UtcNow -ge $motionSettledAt } `
-        -Description "$Description entrance motion"
+    # Wall-clock delay alone can expire before WPF processes an animation tick.
+    # Keep pumping the dispatcher until transforms have no animation clocks and
+    # remain identical across three samples at least 20ms apart.
+    $motionState = @{ Values = $null; StableSamples = 0; SampledAt = [DateTime]::MinValue }
+    try {
+        Invoke-DispatcherUntil -TimeoutMilliseconds 3000 `
+            -Condition {
+                if (([DateTime]::UtcNow - $motionState.SampledAt).TotalMilliseconds -lt 20) {
+                    return $false
+                }
+                $animated = $false
+                $values = @(
+                    foreach ($visual in @($Root) + @(Get-VisualDescendants -Root $Root)) {
+                        $element = $visual -as [System.Windows.UIElement]
+                        if ($null -ne $element) {
+                            $transform = $element.RenderTransform
+                            if ($transform.HasAnimatedProperties) { $animated = $true }
+                            $element.GetType().Name + "=" + $transform.Value.ToString([Globalization.CultureInfo]::InvariantCulture)
+                        }
+                    }
+                ) -join ";"
+                if (-not $animated -and $values -ceq $motionState.Values) {
+                    $motionState.StableSamples += 1
+                } else {
+                    $motionState.StableSamples = 0
+                }
+                $motionState.Values = $values
+                $motionState.SampledAt = [DateTime]::UtcNow
+                return $motionState.StableSamples -ge 3
+            } `
+            -Description "$Description entrance motion"
+    } catch {
+        throw "$Description entrance motion did not settle: $($_.Exception.Message) transforms=$($motionState.Values)"
+    }
     $Root.UpdateLayout()
     if ($Root.ActualWidth -le 0 -or $Root.ActualHeight -le 0 -or
         $Root.DesiredSize.Width -le 0 -or
