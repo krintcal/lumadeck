@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$InteractiveGui,
     [switch]$CloseExistingInstance
 )
@@ -123,6 +123,7 @@ Invoke-Step "Close existing tray instance" {
 Invoke-Step "Build production executable" {
     & (Join-Path $root "build-exe.cmd")
 }
+Invoke-Step "Installer lifecycle" { powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "verify-installer.ps1") }
 
 Invoke-Step "Exit signal readiness" {
     powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "verify-exit-signal-readiness.ps1")

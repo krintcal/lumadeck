@@ -11,6 +11,10 @@ This is a Windows-only WPF/.NET Framework application. Linux sandboxes can edit 
 - `build-exe.cmd`: direct compiler compatibility build. `build-icon-assets.ps1` deterministically regenerates the multi-resolution tray and executable icon.
 - `diagnose-lumadeck.ps1`, `smoke-test.ps1`, `verify-release.ps1`, `verify-build-project.ps1`, `verify-settings-resilience.ps1`, and the other `verify-*.ps1` scripts: diagnosis, release verification, behavioral probes, visual regression, GUI/hardware verification, and PowerShell support helpers.
 
+## Installation
+
+Use the per-user [installation and uninstall guide](docs/INSTALL.md) for `install.ps1`, startup registration, upgrades, and settings-preserving removal. No administrator access is required.
+
 ## Behavior
 
 - Starts in the system tray and opens a compact brightness flyout automatically.
