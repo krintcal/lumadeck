@@ -301,14 +301,14 @@ namespace LumaDeckApp
             var root = new Grid
             {
                 Background = Theme.BgBrush(),
-                Margin = new Thickness(24, 20, 24, 20)
+                Margin = Theme.DisplaysPageInsets
             };
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition());
 
-            var header = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+            var header = new Grid { Margin = Theme.DisplaysHeaderMargin };
             header.ColumnDefinitions.Add(new ColumnDefinition());
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             root.Children.Add(header);
@@ -326,6 +326,7 @@ namespace LumaDeckApp
                 Text = Localizer.Get("display_controls_subtitle"),
                 FontSize = 12,
                 Foreground = Theme.MutedBrush(),
+                TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 3, 0, 0)
             });
             header.Children.Add(title);
@@ -902,14 +903,20 @@ namespace LumaDeckApp
 
         private UIElement BuildLoadingRow()
         {
+            var skeleton = (Grid)Theme.BuildMonitorSkeleton(false);
+            var presets = (Grid)skeleton.Children[2];
+            foreach (FrameworkElement preset in presets.Children)
+            {
+                preset.MaxWidth = Theme.DisplaysPresetMaxWidth;
+            }
             var row = new Border
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch,
-                Padding = new Thickness(18, 16, 18, 14),
+                Padding = Theme.DisplaysMonitorPadding,
                 BorderBrush = Theme.BorderBrush(),
                 BorderThickness = new Thickness(0, 1, 0, 0),
                 Background = Theme.TransparentBrush(),
-                Child = Theme.BuildMonitorSkeleton(false)
+                Child = skeleton
             };
             return row;
         }
@@ -926,7 +933,7 @@ namespace LumaDeckApp
         {
             var row = new Border
             {
-                Padding = new Thickness(18),
+                Padding = Theme.DisplaysMonitorPadding,
                 BorderBrush = Theme.BorderBrush(),
                 BorderThickness = new Thickness(0, 1, 0, 1),
                 Background = Theme.TransparentBrush()
@@ -1162,7 +1169,7 @@ namespace LumaDeckApp
 
                 Element = new Border
                 {
-                    Padding = new Thickness(18, 16, 18, 14),
+                    Padding = Theme.DisplaysMonitorPadding,
                     BorderBrush = Theme.BorderBrush(),
                     BorderThickness = new Thickness(0, 1, 0, 0),
                     Background = Theme.TransparentBrush(),
@@ -1222,7 +1229,7 @@ namespace LumaDeckApp
                 monitorNameText = new TextBlock
                 {
                     Text = CleanMonitorName(monitor.Name),
-                    FontSize = 13,
+                    FontSize = Theme.DisplaysMonitorNameFontSize,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = Theme.TextBrush(),
                     TextTrimming = TextTrimming.CharacterEllipsis
@@ -1234,7 +1241,7 @@ namespace LumaDeckApp
                     Text = BuildPrimaryMonitorMeta(monitor),
                     FontSize = 11,
                     Foreground = Theme.MutedBrush(),
-                    Margin = new Thickness(0, 3, 0, 0),
+                    Margin = Theme.DisplaysIdentityMetaMargin,
                     TextWrapping = TextWrapping.Wrap
                 };
                 identity.Children.Add(monitorMetaText);
@@ -1529,6 +1536,10 @@ namespace LumaDeckApp
                             brightnessControl.SetValue(value);
                         });
                 quickBrightnessRail.SetTabIndexBase(5);
+                foreach (var button in quickBrightnessButtons)
+                {
+                    button.MaxWidth = Theme.DisplaysPresetMaxWidth;
+                }
                 quickBrightnessRail.Element.Margin =
                     Theme.MonitorPresetMargin();
                 return quickBrightnessRail.Element;
@@ -2225,7 +2236,9 @@ namespace LumaDeckApp
                 valueInput.Width = 46;
                 valueInput.MinWidth = 46;
                 valueInput.MaxLength = 3;
-                valueInput.FontSize = 12;
+                valueInput.FontSize = isContrast
+                    ? Theme.CaptionFontSize
+                    : Theme.DisplaysBrightnessFontSize;
                 valueInput.FontWeight = FontWeights.SemiBold;
                 valueInput.ToolTip = defaultTooltip;
                 AutomationProperties.SetName(valueInput, label);

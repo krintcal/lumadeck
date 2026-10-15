@@ -64,6 +64,15 @@ namespace LumaDeckApp
         internal const double CaptionFontSize = 12.0;
         internal static readonly FontWeight CaptionFontWeight = FontWeights.Normal;
 
+        // Displays-only composition; existing shared geometry keeps its meaning.
+        internal static readonly Thickness DisplaysPageInsets = new Thickness(28, 24, 28, 24);
+        internal static readonly Thickness DisplaysHeaderMargin = new Thickness(0, 0, 0, 12);
+        internal static readonly Thickness DisplaysMonitorPadding = new Thickness(0, 24, 0, 20);
+        internal static readonly Thickness DisplaysIdentityMetaMargin = new Thickness(0);
+        internal const double DisplaysMonitorNameFontSize = 14.0;
+        internal const double DisplaysBrightnessFontSize = 16.0;
+        internal const double DisplaysPresetMaxWidth = 60.0;
+
         private const string ResourceCard = "LumaDeck.Theme.Card";
         private const string ResourceSurface = "LumaDeck.Theme.Surface";
         private const string ResourceBorder = "LumaDeck.Theme.Border";
