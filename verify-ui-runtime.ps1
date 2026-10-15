@@ -30,9 +30,18 @@ public static class RuntimePopupAudit
     [DllImport("user32.dll")]
     private static extern uint GetWindowThreadProcessId(
         IntPtr hWnd,
-        IntPtr processId);
+        out uint processId);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
 
     [DllImport("user32.dll")]
+    public static extern IntPtr SetActiveWindow(IntPtr window);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr SetFocus(IntPtr window);
+
+    [DllImport("user32.dll", SetLastError = true)]
     private static extern bool GetGUIThreadInfo(
         uint threadId,
         ref GUITHREADINFO info);
@@ -53,22 +62,43 @@ public static class RuntimePopupAudit
     [DllImport("user32.dll")]
     public static extern int GetSystemMetrics(int index);
 
-    public static IntPtr GetForegroundFocusWindow()
+    public static bool IsFixtureWindow(IntPtr window)
     {
-        var foreground = GetForegroundWindow();
-        if (foreground == IntPtr.Zero)
-        {
-            return IntPtr.Zero;
-        }
+        uint processId;
+        return window != IntPtr.Zero &&
+            GetWindowThreadProcessId(window, out processId) != 0 &&
+            processId == (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+    }
 
+    public static FixtureFocusState GetFixtureFocusState()
+    {
+        // Query the fixture UI thread, even when another process is foreground.
+        // Filtering the desktop foreground HWND alone would erase our state.
         var info = new GUITHREADINFO();
         info.cbSize = Marshal.SizeOf(typeof(GUITHREADINFO));
-        var threadId = GetWindowThreadProcessId(
-            foreground,
-            IntPtr.Zero);
-        return GetGUIThreadInfo(threadId, ref info)
-            ? info.hwndFocus
-            : IntPtr.Zero;
+        if (!GetGUIThreadInfo(GetCurrentThreadId(), ref info))
+        {
+            throw new System.ComponentModel.Win32Exception(
+                Marshal.GetLastWin32Error(),
+                "Could not audit fixture UI-thread focus.");
+        }
+        if ((info.hwndActive != IntPtr.Zero && !IsFixtureWindow(info.hwndActive)) ||
+            (info.hwndFocus != IntPtr.Zero && !IsFixtureWindow(info.hwndFocus)))
+        {
+            throw new InvalidOperationException(String.Format(
+                "Fixture UI-thread state contains an unowned or invalid HWND. Active={0} Focus={1}",
+                info.hwndActive, info.hwndFocus));
+        }
+        return new FixtureFocusState {
+            Foreground = info.hwndActive,
+            ForegroundFocus = info.hwndFocus
+        };
+    }
+
+    public struct FixtureFocusState
+    {
+        public IntPtr Foreground;
+        public IntPtr ForegroundFocus;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -469,6 +499,22 @@ function New-HiddenRuntimeHost {
     return $source
 }
 
+function Assert-RuntimeFixtureFocus {
+    param($Expected, [string]$Description)
+
+    $actual = [RuntimePopupAudit]::GetFixtureFocusState()
+    if ($actual.Foreground -ne $Expected.Foreground -or
+        $actual.ForegroundFocus -ne $Expected.ForegroundFocus) {
+        throw "$Description ActualForeground=$($actual.Foreground) ExpectedForeground=$($Expected.Foreground) ActualForegroundFocus=$($actual.ForegroundFocus) ExpectedForegroundFocus=$($Expected.ForegroundFocus)"
+    }
+    $desktopForeground = [RuntimePopupAudit]::GetForegroundWindow()
+    if ($desktopForeground -ne [IntPtr]::Zero -and
+        -not [RuntimePopupAudit]::IsFixtureWindow($desktopForeground)) {
+        Write-Host "NOTE unrelated desktop foreground HWND=$desktopForeground; fixture foreground=$($actual.Foreground) focus=$($actual.ForegroundFocus)."
+    }
+    return $actual
+}
+
 function New-RuntimeOpenCommandHost {
     param([object]$Flyout)
 
@@ -492,10 +538,8 @@ function New-RuntimeOpenCommandHost {
         [System.Windows.Input.RestoreFocusMode]::None
     $parameters.TreatAsInputRoot = $false
 
-    $foreground = [RuntimePopupAudit]::GetForegroundWindow()
-    $foregroundFocus =
-        [RuntimePopupAudit]::GetForegroundFocusWindow()
     $source = New-Object System.Windows.Interop.HwndSource($parameters)
+    $focusAnchor = $null
     try {
         $source.RootVisual = $content
         Mount-RuntimeRoot `
@@ -529,6 +573,28 @@ function New-RuntimeOpenCommandHost {
             throw "Runtime inline commands were not mounted in the flyout's only HWND."
         }
 
+        # Keep a live, nonzero focus target after the command HWND is disposed.
+        # Establish it only during setup; closing must preserve it without repair.
+        $focusParameters = New-Object System.Windows.Interop.HwndSourceParameters(
+            "LumaDeck.RuntimeAccessibility.FocusAnchor")
+        $focusParameters.PositionX = -32000
+        $focusParameters.PositionY = -32000
+        $focusParameters.Width = 1
+        $focusParameters.Height = 1
+        $focusParameters.WindowStyle = -1879048192
+        $focusParameters.ExtendedWindowStyle = 0x08000080
+        $focusParameters.AcquireHwndFocusInMenuMode = $false
+        $focusParameters.RestoreFocusMode =
+            [System.Windows.Input.RestoreFocusMode]::None
+        $focusParameters.TreatAsInputRoot = $false
+        $focusAnchor = New-Object System.Windows.Interop.HwndSource($focusParameters)
+        [void][RuntimePopupAudit]::SetActiveWindow($focusAnchor.Handle)
+        [void][RuntimePopupAudit]::SetFocus($focusAnchor.Handle)
+        $expectedFixtureFocus = @{
+            Foreground = $focusAnchor.Handle
+            ForegroundFocus = $focusAnchor.Handle
+        }
+
         $hostRect = New-Object RuntimePopupAudit+RECT
         if (-not [RuntimePopupAudit]::GetWindowRect(
                 $source.Handle, [ref]$hostRect)) {
@@ -548,25 +614,26 @@ function New-RuntimeOpenCommandHost {
         if ($onDesktop) {
             throw "Runtime inline-command host entered the visible virtual desktop."
         }
-        if ([RuntimePopupAudit]::GetForegroundWindow() -ne
-                $foreground -or
-            [RuntimePopupAudit]::GetForegroundFocusWindow() -ne
-                $foregroundFocus) {
-            throw "Runtime inline commands changed the foreground window or focused HWND."
-        }
+        $fixtureFocus = Assert-RuntimeFixtureFocus `
+            -Expected $expectedFixtureFocus `
+            -Description "Runtime inline commands changed the fixture foreground window or focused HWND."
         return @{
             Flyout = $Flyout
             Content = $content
             ContentHeight = $contentHeight
             CommandPanel = $commandPanel
             Source = $source
-            Foreground = $foreground
-            ForegroundFocus = $foregroundFocus
+            FocusAnchor = $focusAnchor
+            Foreground = $fixtureFocus.Foreground
+            ForegroundFocus = $fixtureFocus.ForegroundFocus
         }
     }
     catch {
         $source.RootVisual = $null
         $source.Dispose()
+        if ($null -ne $focusAnchor) {
+            $focusAnchor.Dispose()
+        }
         $Flyout.Content = $content
         throw
     }
@@ -578,16 +645,18 @@ function Close-RuntimeOpenCommandHost {
     if ($null -eq $PopupHost) {
         return
     }
-    [void]$setFlyoutCommandsExpanded.Invoke(
-        $PopupHost.Flyout, @($false))
-    $PopupHost.Source.RootVisual = $null
-    $PopupHost.Source.Dispose()
-    $PopupHost.Flyout.Content = $PopupHost.Content
-    if ([RuntimePopupAudit]::GetForegroundWindow() -ne
-            $PopupHost.Foreground -or
-        [RuntimePopupAudit]::GetForegroundFocusWindow() -ne
-            $PopupHost.ForegroundFocus) {
-        throw "Closing runtime inline commands changed foreground focus."
+    try {
+        [void]$setFlyoutCommandsExpanded.Invoke(
+            $PopupHost.Flyout, @($false))
+        $PopupHost.Source.RootVisual = $null
+        $PopupHost.Source.Dispose()
+        $PopupHost.Flyout.Content = $PopupHost.Content
+        [void](Assert-RuntimeFixtureFocus `
+            -Expected $PopupHost `
+            -Description "Closing runtime inline commands changed fixture foreground focus.")
+    }
+    finally {
+        $PopupHost.FocusAnchor.Dispose()
     }
 }
 
