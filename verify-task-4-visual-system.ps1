@@ -1,4 +1,4 @@
-param()
+﻿param()
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -61,8 +61,16 @@ foreach ($pageSource in @($displays, $quick, $settings, $about)) {
     Require-Pattern $pageSource 'FontSize\s*=\s*22\s*,' `
         "Each product page title must use the shared 22-DIP display size."
 }
-Require-Pattern $flyoutRows 'brightnessInput\.FontSize\s*=\s*18\s*;' `
-    "The flyout brightness value must use a stable 18-DIP value track."
+# The flyout brightness value must stay on the 18-DIP value track (DESIGN.md
+# `headline` role). The control may name the shared token instead of the literal,
+# but then the token itself has to resolve to 18 -- so the intent is still pinned.
+if ($flyoutRows -match 'brightnessInput\.FontSize\s*=\s*Theme\.TrayValueFontSize\s*;') {
+    Require-Pattern $theme 'TrayValueFontSize\s*=\s*18\.0\s*;' `
+        "The flyout brightness value token must resolve to the 18-DIP headline role."
+} else {
+    Require-Pattern $flyoutRows 'brightnessInput\.FontSize\s*=\s*18\s*;' `
+        "The flyout brightness value must use a stable 18-DIP value track."
+}
 
 Require-Pattern $rail 'new\s+GridLength\s*\(\s*6\s*\)' `
     "The four preset buttons must have visible 6-DIP gaps."
