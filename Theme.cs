@@ -73,6 +73,12 @@ namespace LumaDeckApp
         internal const double DisplaysBrightnessFontSize = 16.0;
         internal const double DisplaysPresetMaxWidth = 60.0;
 
+        // UI09 readability roles keep the existing 34-DIP identity band stable.
+        internal const double DisplaysProMonitorMetaFontSize = 12.0;
+        internal const double DisplaysProMonitorNameLineHeight = 18.0;
+        internal const double DisplaysProMonitorMetaLineHeight = 16.0;
+        internal const double DisplaysProControlLabelFontSize = 13.0;
+
         private const string ResourceCard = "LumaDeck.Theme.Card";
         private const string ResourceSurface = "LumaDeck.Theme.Surface";
         private const string ResourceBorder = "LumaDeck.Theme.Border";

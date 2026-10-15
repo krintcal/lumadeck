@@ -1230,6 +1230,8 @@ namespace LumaDeckApp
                 {
                     Text = CleanMonitorName(monitor.Name),
                     FontSize = Theme.DisplaysMonitorNameFontSize,
+                    LineHeight = Theme.DisplaysProMonitorNameLineHeight,
+                    LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
                     FontWeight = FontWeights.SemiBold,
                     Foreground = Theme.TextBrush(),
                     TextTrimming = TextTrimming.CharacterEllipsis
@@ -1239,7 +1241,9 @@ namespace LumaDeckApp
                 monitorMetaText = new TextBlock
                 {
                     Text = BuildPrimaryMonitorMeta(monitor),
-                    FontSize = 11,
+                    FontSize = Theme.DisplaysProMonitorMetaFontSize,
+                    LineHeight = Theme.DisplaysProMonitorMetaLineHeight,
+                    LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
                     Foreground = Theme.MutedBrush(),
                     Margin = Theme.DisplaysIdentityMetaMargin,
                     TextWrapping = TextWrapping.Wrap
@@ -2179,8 +2183,12 @@ namespace LumaDeckApp
                 Element.Children.Add(new TextBlock
                 {
                     Text = label,
-                    FontSize = 12,
-                    Foreground = Theme.MutedBrush(),
+                    FontSize = kind == MonitorControlKind.Brightness
+                        ? Theme.DisplaysProControlLabelFontSize
+                        : Theme.CaptionFontSize,
+                    Foreground = kind == MonitorControlKind.Brightness
+                        ? Theme.TextBrush()
+                        : Theme.MutedBrush(),
                     VerticalAlignment = VerticalAlignment.Center
                 });
 
