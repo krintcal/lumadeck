@@ -51,3 +51,24 @@ powershell -ExecutionPolicy Bypass -File .\verify-release.ps1
 ```
 
 安装验证使用 TEMP 下唯一目录及唯一 `HKCU\Software\LumaDeck\TestRun\<GUID>` 子键，通过 `-InstallDir`、`-SettingsDir`、`-SourceDir`、`-RegistryRoot` 显式隔离。它校验安装、升级后的真实版本/哈希变化、首次时间、默认设置保留、重装恢复、禁用启动项、清除设置和重复卸载，并在 finally 清理沙盒与测试子键。不会写真实 Windows Run 键，不启动生产应用、不显示界面、不注入输入、不读显示器硬件。`-RegistryRoot` 是测试隔离接口，仅接受 HKCU 的 Software 子键；普通安装和卸载应使用默认值。
+
+## 升级、降级与回滚（R07）
+
+先退出安装目录中的 LumaDeck，再从可信发布目录运行；不需要管理员权限：
+
+```powershell
+# Omit Version to use the executable product version.
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version '1.1.0'
+# Lower versions are allowed and print WARN downgrade <from> -> <to>.
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Version '1.0.0'
+# Restore the most recent saved release without needing its source directory.
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Rollback
+```
+
+自定义安装必须继续传相同的 `-InstallDir`、`-SettingsDir`、`-RegistryRoot`。`-Version` 是发布清单的版本标签（2–4 段非负整数），不修改 exe 内嵌版本；省略时读取 exe 的 ProductVersion。比较时将缺少的段补零。`-Rollback` 与显式 `-Version` 同时使用会在任何写入之前返回 1。
+
+同版本重装保留 `installedAtUtc`，刷新版本、SHA256 与 `updatedAtUtc`，不额外增加回滚记录。版本标签变化时，安装目录内新增 `install.json.bak-<UTC时间戳>`（旧清单原始字节）及配套 `.LumaDeck-restore-<同一时间戳>`（旧 exe、config、DLL），并保留较早记录。设置及其他 runtime 数据沿用当前安装，不放入版本快照；升级、降级与回滚都保留当前 runtime 数据。
+
+回滚按备份名称中的 UTC 时间戳从新到旧选择，先校验快照的 SHA256，再通过既有暂存/目录切换流程恢复旧清单原始字节、程序文件和旧启动项状态。恢复后的 `updatedAtUtc` 因清单原样恢复而回到旧值。回滚会消费所用记录，不为被撤销的版本另留记录；可以继续回到更早版本，不支持向前恢复。回滚采用备份清单中的启动项状态，忽略 `-NoStartup`。没有记录时输出英文 `FAIL install: No rollback backup is available.`（没有可回滚的备份），返回 1；损坏的最新记录也明确失败，不静默跳过。
+
+R05 安装没有历史快照，首次切换版本后才可回滚。备份在安装目录内，普通卸载一并删除，保留设置的行为不变，因此未修改 `uninstall.ps1`。每次跨版本安装需为历史程序文件留出磁盘空间，目前不自动裁剪。没有跨进程互斥；不要并发运行安装、卸载或回滚。清单、程序文件与注册表的更新依赖失败补偿，不能保证断电时跨资源原子性。Authenticode 签名本轮未涉及。
