@@ -121,7 +121,7 @@ namespace LumaDeckApp
             var section = new Border
             {
                 Margin = new Thickness(0),
-                Padding = new Thickness(8, 12, 8, 12),
+                Padding = Theme.TrayMonitorInsets,
                 Background = Brushes.Transparent,
                 BorderBrush = theme.GlassEdgeBrush,
                 BorderThickness = new Thickness(0, 0, 0, 1)
@@ -145,7 +145,7 @@ namespace LumaDeckApp
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             section.Child = root;
 
-            var top = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+            var top = new Grid { Margin = Theme.TrayIdentityMargin };
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -173,7 +173,7 @@ namespace LumaDeckApp
             monitorNameText = new TextBlock
             {
                 Text = displayName,
-                FontSize = 13,
+                FontSize = Theme.TrayMonitorNameFontSize,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = theme.ValueBrush,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -185,7 +185,7 @@ namespace LumaDeckApp
             monitorMetaText = new TextBlock
             {
                 Text = BuildPrimaryMetaText(monitor),
-                FontSize = 11,
+                FontSize = Theme.TraySupportingFontSize,
                 Foreground = theme.MutedTextBrush,
                 Margin = new Thickness(0, 2, 0, 0),
                 TextWrapping = TextWrapping.Wrap
@@ -195,7 +195,7 @@ namespace LumaDeckApp
             writeStateText = new TextBlock
             {
                 Text = string.Empty,
-                FontSize = 11,
+                FontSize = Theme.TraySupportingFontSize,
                 Foreground = theme.MutedTextBrush,
                 Margin = new Thickness(0, 2, 0, 0),
                 MinHeight = 14,
@@ -210,11 +210,11 @@ namespace LumaDeckApp
             nameStack.Children.Add(writeStateText);
 
             brightnessInput = Theme.BuildInputTextBox(pendingBrightness.ToString());
-            brightnessInput.Width = 48;
-            brightnessInput.MinWidth = 48;
-            brightnessInput.Height = 30;
+            brightnessInput.Width = Theme.TrayValueWidth;
+            brightnessInput.MinWidth = Theme.TrayValueWidth;
+            brightnessInput.Height = Theme.TrayValueHeight;
             brightnessInput.MaxLength = 3;
-            brightnessInput.FontSize = 18;
+            brightnessInput.FontSize = Theme.TrayValueFontSize;
             brightnessInput.FontWeight = FontWeights.SemiBold;
             brightnessInput.ToolTip = Localizer.Get("enter_brightness");
             AutomationProperties.SetName(
@@ -258,9 +258,9 @@ namespace LumaDeckApp
             top.Children.Add(percentText);
 
             var controls = new Grid();
-            controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
+            controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Theme.TrayControlSize) });
             controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
+            controls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Theme.TrayControlSize) });
             Grid.SetRow(controls, 1);
             root.Children.Add(controls);
 
@@ -281,8 +281,8 @@ namespace LumaDeckApp
                 IsMoveToPointEnabled = true,
                 IsEnabled = monitor.CanControl,
                 Cursor = Cursors.Hand,
-                Height = 32,
-                Margin = new Thickness(10, 0, 10, 0),
+                Height = Theme.TraySliderHeight,
+                Margin = Theme.TraySliderMargin,
                 Style = WinTheme.BuildSliderStyle(theme)
             };
             AutomationProperties.SetName(
@@ -484,6 +484,7 @@ namespace LumaDeckApp
                     RunTransientInteraction(
                         delegate { SetBrightness(value); });
                 });
+            quickBrightnessRail.ApplyTrayPresentation();
             quickBrightnessRail.Element.Margin =
                 new Thickness(0, 8, 0, 0);
             return quickBrightnessRail.Element;
@@ -871,8 +872,8 @@ namespace LumaDeckApp
         private static Button BuildStepButton(string text, string tooltip)
         {
             var button = Theme.ActionButton(text, false);
-            button.Width = 30;
-            button.Height = 30;
+            button.Width = Theme.TrayControlSize;
+            button.Height = Theme.TrayControlSize;
             button.Padding = new Thickness(0);
             button.FontSize = 16;
             button.FontWeight = FontWeights.Normal;

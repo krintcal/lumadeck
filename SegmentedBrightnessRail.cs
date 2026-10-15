@@ -67,6 +67,17 @@ namespace LumaDeckApp
 
         internal Border Element { get; private set; }
 
+        internal void ApplyTrayPresentation()
+        {
+            Element.Height = Theme.TrayPresetHostHeight;
+            ((Grid)Element.Child).Height = Theme.TrayPresetHeight;
+            foreach (var button in buttons)
+            {
+                button.Height = Theme.TrayPresetHeight;
+                button.FontSize = Theme.TrayPresetFontSize;
+            }
+        }
+
         internal static Grid BuildSegmentGrid()
         {
             var grid = new Grid { Height = 28 };

@@ -64,6 +64,23 @@ namespace LumaDeckApp
         internal const double CaptionFontSize = 12.0;
         internal static readonly FontWeight CaptionFontWeight = FontWeights.Normal;
 
+        // Tray-only presentation; typography stays on the DESIGN.md role table.
+        internal static readonly Thickness TrayPanelInsets = new Thickness(12);
+        internal static readonly Thickness TrayHeaderMargin = new Thickness(8, 0, 8, 8);
+        internal static readonly Thickness TrayMonitorInsets = new Thickness(8, 12, 8, 12);
+        internal static readonly Thickness TrayIdentityMargin = new Thickness(0, 0, 0, 12);
+        internal static readonly Thickness TraySliderMargin = new Thickness(8, 0, 8, 0);
+        internal const double TrayMonitorNameFontSize = 13.0;
+        internal const double TraySupportingFontSize = 12.0;
+        internal const double TrayValueFontSize = 18.0;
+        internal const double TrayValueWidth = 54.0;
+        internal const double TrayValueHeight = 30.0;
+        internal const double TrayControlSize = 34.0;
+        internal const double TraySliderHeight = 36.0;
+        internal const double TrayPresetHeight = 32.0;
+        internal const double TrayPresetHostHeight = 34.0;
+        internal const double TrayPresetFontSize = 13.0;
+
         // Displays-only composition; existing shared geometry keeps its meaning.
         internal static readonly Thickness DisplaysPageInsets = new Thickness(28, 24, 28, 24);
         internal static readonly Thickness DisplaysHeaderMargin = new Thickness(0, 0, 0, 12);

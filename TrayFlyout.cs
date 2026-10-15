@@ -249,7 +249,7 @@ namespace LumaDeckApp
             outerBorder = new Border
             {
                 Margin = new Thickness(0),
-                Padding = new Thickness(12),
+                Padding = Theme.TrayPanelInsets,
                 Background = theme.PanelBrush,
                 BorderBrush = theme.GlassEdgeBrush,
                 BorderThickness = new Thickness(0),
@@ -472,7 +472,7 @@ namespace LumaDeckApp
         {
             var header = new Grid
             {
-                Margin = new Thickness(2, 0, 2, 8)
+                Margin = Theme.TrayHeaderMargin
             };
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -498,7 +498,7 @@ namespace LumaDeckApp
             {
                 Text = Localizer.Get("loading_displays"),
                 Foreground = theme.MutedTextBrush,
-                FontSize = 11,
+                FontSize = Theme.TraySupportingFontSize,
                 Margin = new Thickness(0, 2, 0, 0),
                 TextWrapping = TextWrapping.Wrap
             };

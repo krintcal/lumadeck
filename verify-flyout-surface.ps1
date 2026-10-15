@@ -85,7 +85,11 @@ if ($flyout -notmatch 'Width = 392') {
     $failures.Add("Tray flyout must use the approved 392-DIP width.")
 }
 
-if ($rows -notmatch 'Padding = new Thickness\(8, 12, 8, 12\)' -or
+$rowInsetsValid = $rows -match 'Padding = new Thickness\(8, 12, 8, 12\)'
+if ($rows -match 'Padding\s*=\s*Theme\.TrayMonitorInsets') {
+    $rowInsetsValid = $theme -match 'TrayMonitorInsets\s*=\s*new Thickness\(8, 12, 8, 12\)'
+}
+if (-not $rowInsetsValid -or
     $rows -match 'DropShadowEffect') {
     $failures.Add("Monitor sections must use compact spacing and no shadows.")
 }
@@ -126,7 +130,12 @@ if ($flyout -match 'ToolTip = string\.IsNullOrWhiteSpace\(monitor\.Id\)' -or $ro
     $failures.Add("Quick controls must not show the monitor id tooltip over the tray.")
 }
 
-if ($flyout -notmatch '(?s)AllowsTransparency\s*=\s*false.*?outerBorder\s*=\s*new\s+Border\s*\{.*?Margin\s*=\s*new\s+Thickness\(0\).*?Padding\s*=\s*new\s+Thickness\(12\).*?Background\s*=\s*theme\.PanelBrush.*?BorderThickness\s*=\s*new\s+Thickness\(0\).*?CornerRadius\s*=\s*new\s+CornerRadius\(0\).*?Effect\s*=\s*null.*?Content\s*=\s*outerBorder' -or
+$panelInsetsValid = $flyout -match 'Padding\s*=\s*new\s+Thickness\(12\)'
+if ($flyout -match 'Padding\s*=\s*Theme\.TrayPanelInsets') {
+    $panelInsetsValid = $theme -match 'TrayPanelInsets\s*=\s*new Thickness\(12\)'
+}
+if (-not $panelInsetsValid -or
+    $flyout -notmatch '(?s)AllowsTransparency\s*=\s*false.*?outerBorder\s*=\s*new\s+Border\s*\{.*?Margin\s*=\s*new\s+Thickness\(0\).*?Padding\s*=\s*(?:new\s+Thickness\(12\)|Theme\.TrayPanelInsets).*?Background\s*=\s*theme\.PanelBrush.*?BorderThickness\s*=\s*new\s+Thickness\(0\).*?CornerRadius\s*=\s*new\s+CornerRadius\(0\).*?Effect\s*=\s*null.*?Content\s*=\s*outerBorder' -or
     $flyout -notmatch 'CreateBackdropSurfaceBrush' -or
     $flyout -notmatch '(?s)Background\s*=\s*useBackdrop\s*\?\s*Brushes\.Transparent\s*:\s*theme\.PanelBrush') {
     $failures.Add("Tray flyout must keep its WPF surface square beneath the single DWM-owned outline, preserve visible backdrop alpha, and retain a solid no-shadow fallback.")

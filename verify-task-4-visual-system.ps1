@@ -72,6 +72,15 @@ if ($flyoutRows -match 'brightnessInput\.FontSize\s*=\s*Theme\.TrayValueFontSize
         "The flyout brightness value must use a stable 18-DIP value track."
 }
 
+if ($flyoutRows -match 'FontSize\s*=\s*Theme\.TrayMonitorNameFontSize\s*,') {
+    Require-Pattern $theme 'TrayMonitorNameFontSize\s*=\s*13\.0\s*;' `
+        "The flyout monitor name token must resolve to the 13-DIP title role."
+}
+if (($flyout + $flyoutRows) -match 'FontSize\s*=\s*Theme\.TraySupportingFontSize\s*,') {
+    Require-Pattern $theme 'TraySupportingFontSize\s*=\s*12\.0\s*;' `
+        "The flyout supporting text token must resolve to the 12-DIP caption role."
+}
+
 Require-Pattern $rail 'new\s+GridLength\s*\(\s*6\s*\)' `
     "The four preset buttons must have visible 6-DIP gaps."
 Require-Pattern $rail 'button\.BorderThickness\s*=\s*new\s+Thickness\s*\(\s*1\s*\)' `
